@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tendenciasia.dev/sitemap-index.xml

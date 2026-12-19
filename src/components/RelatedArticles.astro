@@ -1,0 +1,51 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ArticleCard from '@components/ArticleCard.astro';
+
+export interface Props {
+  articles: CollectionEntry<'articulos'>[];
+}
+
+const { articles } = Astro.props;
+---
+
+{
+  articles.length > 0 && (
+    <section class="related-section" aria-labelledby="relacionados-titulo">
+      <div class="related-section__header">
+        <h2 id="relacionados-titulo" class="related-section__title">
+          También puede interesarte
+        </h2>
+      </div>
+      <div class="related-grid">
+        {articles.map((article) => (
+          <ArticleCard article={article} headingLevel={3} />
+        ))}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .related-section {
+    margin-block-start: clamp(3rem, 6vw, 4.5rem);
+    padding-block-start: var(--space-6);
+    border-block-start: 1px solid var(--hairline-strong);
+  }
+
+  .related-section__header {
+    margin-block-end: var(--space-5);
+  }
+
+  .related-section__title {
+    font-size: var(--text-h2);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .related-grid {
+    display: grid;
+    gap: clamp(1.75rem, 3.5vw, 2.5rem);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  }
+</style>

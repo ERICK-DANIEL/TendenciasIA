@@ -1,0 +1,94 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { SITE } from '@data/site';
+
+const title = 'Política de privacidad';
+const description =
+  'Declaración de privacidad de TendenciasIA: sitio estático sin cookies ni cuentas de usuario, con analítica agregada.';
+---
+
+<BaseLayout title={title} description={description}>
+  <section class="page-shell container">
+    <div class="reading-column">
+      <header class="page-header">
+        <h1 class="page-title">Política de privacidad</h1>
+        <p class="page-lead">
+          En su versión actual, TendenciasIA no instala cookies de seguimiento,
+          no solicita registro ni almacena datos personales de los lectores.
+        </p>
+      </header>
+
+      <div class="prose">
+        <h2>Cero cookies y sin cuentas</h2>
+        <p>
+          <code>tendenciasia.dev</code> es un sitio estático servido mediante
+          Cloudflare Workers with Static Assets. No existen cuentas de usuario,
+          formularios de inicio de sesión, comentarios propios ni cookies de
+          identificación publicitaria en esta versión.
+        </p>
+
+        <h2>Medición agregada de visitas</h2>
+        <p>
+          Para conocer qué artículos resultan útiles y medir el rendimiento de
+          carga móvil, el sitio utiliza dos herramientas de analítica sin cookies:
+        </p>
+        <ul>
+          <li>
+            <strong>Cloudflare Web Analytics:</strong> registra métricas
+            agregadas de tráfico y tiempos de carga (Core Web Vitals) sin usar
+            cookies ni crear perfiles individuales.
+          </li>
+          <li>
+            <strong>Umami Cloud (cuando está activo en producción):</strong>
+            registra visitas agregadas y parámetros de campaña
+            (<code>utm_source</code> y <code>utm_medium</code>) para saber si un
+            lector llegó desde X o TikTok, sin almacenar cookies ni datos
+            personales identificables.
+          </li>
+        </ul>
+
+        <h2>Publicidad futura y consentimiento</h2>
+        <p>
+          En la versión 1 no se cargan scripts de redes de anuncios ni
+          tecnologías de rastreo publicitario. Si en una versión futura se
+          incorporan anuncios (como Google AdSense) u otros servicios que requieran
+          cookies, se implementará previamente un gestor de consentimiento (CMP)
+          conforme al RGPD y la normativa ePrivacy antes de cargar cualquier
+          script de terceros.
+        </p>
+
+        <h2>Responsable editorial</h2>
+        <p>
+          Esta publicación es operada por el {SITE.author}. Puedes consultar más
+          información sobre el proyecto en la página <a href="/acerca/">Acerca</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-shell {
+    padding-block: clamp(2rem, 4.5vw, 3.75rem) clamp(3.5rem, 6vw, 5rem);
+  }
+
+  .page-header {
+    display: grid;
+    gap: var(--space-3);
+    padding-block-end: var(--space-5);
+    margin-block-end: var(--space-5);
+    border-block-end: 1px solid var(--hairline-strong);
+  }
+
+  .page-title {
+    font-size: var(--text-h1);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+  }
+
+  .page-lead {
+    font-size: var(--text-lead);
+    line-height: 1.48;
+    color: var(--ink-secondary);
+  }
+</style>

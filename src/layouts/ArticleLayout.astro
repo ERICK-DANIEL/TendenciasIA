@@ -1,0 +1,270 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import CiteArticle from '@components/CiteArticle.astro';
+import SourceList from '@components/SourceList.astro';
+import ShareAndFollow from '@components/ShareAndFollow.astro';
+import RelatedArticles from '@components/RelatedArticles.astro';
+import { CATEGORIES, SITE } from '@data/site';
+import { formatSpanishDate } from '@lib/articles';
+
+export interface Props {
+  article: CollectionEntry<'articulos'>;
+  relatedArticles: CollectionEntry<'articulos'>[];
+}
+
+const { article, relatedArticles } = Astro.props;
+const {
+  title,
+  description,
+  pubDate,
+  updatedDate,
+  category,
+  heroImage,
+  heroImageAlt,
+  heroImageCredit,
+  heroImageCreditUrl,
+  sources,
+  draft,
+} = article.data;
+
+const categoryMeta = CATEGORIES[category];
+const ogImagePath = `/og/${article.id}.png`;
+const canonicalArticleUrl = new URL(`/articulos/${article.id}/`, SITE.url).href;
+const ogImageAbsoluteUrl = new URL(ogImagePath, SITE.url).href;
+
+const blogPostingJsonLd: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  inLanguage: SITE.locale,
+  datePublished: pubDate.toISOString(),
+  ...(updatedDate ? { dateModified: updatedDate.toISOString() } : {}),
+  image: ogImageAbsoluteUrl,
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': canonicalArticleUrl,
+  },
+  author: {
+    '@type': 'Organization',
+    name: SITE.author,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE.title,
+    url: SITE.url,
+  },
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  ogImagePath={ogImagePath}
+  ogType="article"
+  jsonLd={blogPostingJsonLd}
+  publishedTime={pubDate.toISOString()}
+  modifiedTime={updatedDate?.toISOString()}
+>
+  <article class="article-shell container">
+    {
+      import.meta.env.DEV && draft && (
+        <aside class="draft-notice reading-column" role="status">
+          Vista previa de borrador local (<code>draft: true</code>). Este
+          artículo queda excluido de producción hasta publicarlo.
+        </aside>
+      )
+    }
+
+    <header class="article-header reading-column">
+      <div class="article-meta">
+        <a class="article-category" href={`/categorias/${category}/`}>
+          {categoryMeta.label}
+        </a>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <time datetime={pubDate.toISOString()}>
+          {formatSpanishDate(pubDate)}
+        </time>
+        {
+          updatedDate && (
+            <>
+              <span class="meta-sep" aria-hidden="true">
+                ·
+              </span>
+              <span>
+                Actualizado el{' '}
+                <time datetime={updatedDate.toISOString()}>
+                  {formatSpanishDate(updatedDate)}
+                </time>
+              </span>
+            </>
+          )
+        }
+      </div>
+
+      <h1 class="article-title">{title}</h1>
+      <p class="article-description">{description}</p>
+    </header>
+
+    <figure class="article-hero">
+      <Image
+        src={heroImage}
+        alt={heroImageAlt}
+        format="webp"
+        widths={[640, 1200]}
+        width={1200}
+        sizes="(max-width: 768px) 100vw, 1200px"
+        loading="eager"
+        fetchpriority="high"
+        class="article-hero__img"
+      />
+      {
+        heroImageCredit && (
+          <figcaption class="article-hero__caption">
+            Fuente:{' '}
+            {heroImageCreditUrl ? (
+              <a
+                href={heroImageCreditUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {heroImageCredit}
+              </a>
+            ) : (
+              heroImageCredit
+            )}
+          </figcaption>
+        )
+      }
+    </figure>
+
+    <div class="reading-column">
+      <div data-article-body class="prose">
+        <slot />
+      </div>
+
+      <ShareAndFollow url={canonicalArticleUrl} title={title} />
+
+      <CiteArticle
+        slug={article.id}
+        title={title}
+        pubDate={pubDate}
+        url={canonicalArticleUrl}
+      />
+
+      <SourceList sources={sources} />
+    </div>
+
+    <RelatedArticles articles={relatedArticles} />
+  </article>
+</BaseLayout>
+
+<style>
+  .article-shell {
+    padding-block: clamp(2rem, 4.5vw, 3.75rem) clamp(3rem, 6vw, 5rem);
+  }
+
+  .draft-notice {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin-block-end: var(--space-5);
+    padding: 0.9rem 1.25rem;
+    border: 0;
+    border-radius: 14px;
+    background: var(--glass-bg-subtle);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+    box-shadow: var(--glass-shadow-subtle);
+    font-size: var(--text-sm);
+    color: var(--ink);
+  }
+
+  .draft-notice::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--glass-sheen);
+  }
+
+  .article-header {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .article-category {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .article-category:hover,
+  .article-category:focus-visible {
+    text-decoration: underline;
+  }
+
+  .meta-sep {
+    color: var(--hairline-strong);
+  }
+
+  .article-title {
+    font-size: var(--text-h1);
+    line-height: 1.07;
+    letter-spacing: -0.025em;
+  }
+
+  .article-description {
+    font-size: var(--text-lead);
+    line-height: 1.48;
+    color: var(--ink-secondary);
+    max-inline-size: 58ch;
+  }
+
+  .article-hero {
+    margin-inline: auto;
+    margin-block: clamp(1.75rem, 3.8vw, 3rem);
+    max-inline-size: 62rem;
+  }
+
+  .article-hero__img {
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--hairline);
+  }
+
+  .article-hero__caption {
+    margin-block-start: 0.6rem;
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+    line-height: 1.4;
+    text-align: end;
+  }
+
+  .article-hero__caption a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--hairline-strong);
+    text-underline-offset: 0.18em;
+  }
+
+  .article-hero__caption a:hover,
+  .article-hero__caption a:focus-visible {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+</style>

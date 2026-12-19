@@ -1,0 +1,36 @@
+{
+  "name": "tendenciasia",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "clean": "node -e \"import('node:fs').then(fs => fs.rmSync('dist', { recursive: true, force: true }))\"",
+    "check": "astro check",
+    "test": "vitest run",
+    "build": "astro build",
+    "preview": "astro preview",
+    "verify": "npm run clean && npm run check && npm test && npm run build && node scripts/audit-dist.mjs"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.12",
+    "@astrojs/sitemap": "^3.3.0",
+    "@fontsource/plus-jakarta-sans": "^5.2.5",
+    "@resvg/resvg-js": "^2.6.2",
+    "astro": "^5.5.0",
+    "hast-util-from-html": "^2.0.3",
+    "satori": "^0.12.1",
+    "sharp": "^0.33.5",
+    "unist-util-visit": "^5.0.0",
+    "vega": "^5.32.0",
+    "vega-lite": "^5.23.0",
+    "yaml": "^2.7.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@types/node": "^22.13.10",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9",
+    "wrangler": "^4.0.0"
+  }
+}

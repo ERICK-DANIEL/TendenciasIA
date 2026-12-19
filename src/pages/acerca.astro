@@ -1,0 +1,106 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { SITE } from '@data/site';
+
+const title = 'Acerca de TendenciasIA';
+const description =
+  'Propósito editorial, metodología de fuentes verificables y datos del autor de TendenciasIA.';
+---
+
+<BaseLayout title={title} description={description}>
+  <section class="page-shell container">
+    <div class="reading-column">
+      <header class="page-header">
+        <h1 class="page-title">Acerca de TendenciasIA</h1>
+        <p class="page-lead">
+          Un archivo propio en español para leer sobre inteligencia artificial con
+          contexto técnico y fuentes directas.
+        </p>
+      </header>
+
+      <div class="prose">
+        <h2>Quién escribe este sitio</h2>
+        <p>
+          TendenciasIA (<code>tendenciasia.dev</code>) es una publicación
+          independiente creada y editada por el <strong>{SITE.author}</strong>.
+          Nace como el espacio de lectura larga para profundizar en temas que
+          primero aparecen como hilos breves o videos cortos en redes sociales.
+        </p>
+
+        <h2>Criterio editorial y transparencia</h2>
+        <p>
+          La redacción de los borradores puede apoyarse en herramientas locales de
+          inteligencia artificial para estructurar notas y acelerar la edición.
+          Sin embargo, cada artículo publicado pasa por revisión humana directa,
+          incluye una valoración explícita del autor y exige enlaces a fuentes
+          primarias verificables (anuncios oficiales, artículos científicos,
+          documentación o repositorios).
+        </p>
+        <p>
+          Cuando un texto incluye gráficos de datos, estos se generan a partir de
+          cifras declarativas locales compiladas directamente a gráficos
+          vectoriales, sin texto generado por modelos de imagen.
+        </p>
+
+        <h2>Dónde seguir las actualizaciones</h2>
+        <p>
+          Publicamos los nuevos artículos directamente en la{' '}
+          <a href="/">portada de tendenciasia.dev</a>.
+          {
+            (SITE.social.x || SITE.social.tiktok) && (
+              <>
+                {' '}También puedes seguir la conversación en{' '}
+                {SITE.social.x && (
+                  <a
+                    href={SITE.social.x}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    X (Twitter)
+                  </a>
+                )}
+                {SITE.social.x && SITE.social.tiktok && ' y '}
+                {SITE.social.tiktok && (
+                  <a
+                    href={SITE.social.tiktok}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    TikTok
+                  </a>
+                )}
+                .
+              </>
+            )
+          }
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-shell {
+    padding-block: clamp(2rem, 4.5vw, 3.75rem) clamp(3.5rem, 6vw, 5rem);
+  }
+
+  .page-header {
+    display: grid;
+    gap: var(--space-3);
+    padding-block-end: var(--space-5);
+    margin-block-end: var(--space-5);
+    border-block-end: 1px solid var(--hairline-strong);
+  }
+
+  .page-title {
+    font-size: var(--text-h1);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+  }
+
+  .page-lead {
+    font-size: var(--text-lead);
+    line-height: 1.48;
+    color: var(--ink-secondary);
+  }
+</style>

@@ -1,0 +1,248 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { CATEGORIES } from '@data/site';
+import { formatSpanishDate } from '@lib/articles';
+
+export interface Props {
+  article: CollectionEntry<'articulos'>;
+  featured?: boolean;
+  compact?: boolean;
+  horizontal?: boolean;
+  hideCategory?: boolean;
+  headingLevel?: 1 | 2 | 3;
+}
+
+const {
+  article,
+  featured = false,
+  compact = false,
+  horizontal = false,
+  hideCategory = false,
+  headingLevel = featured ? 1 : 2,
+} = Astro.props;
+
+const { title, description, pubDate, category, heroImage, heroImageAlt } =
+  article.data;
+const categoryMeta = CATEGORIES[category];
+const articleHref = `/articulos/${article.id}/`;
+const categoryHref = `/categorias/${category}/`;
+const formattedDate = formatSpanishDate(pubDate);
+---
+
+<article
+  class:list={[
+    'article-card',
+    featured && 'article-card--featured',
+    compact && 'article-card--compact',
+    horizontal && 'article-card--horizontal',
+  ]}
+>
+  {
+    !compact && (
+      <a class="article-card__media" href={articleHref} tabindex="-1" aria-hidden="true">
+        <Image
+          src={heroImage}
+          alt={heroImageAlt}
+          format="webp"
+          widths={[640, 1200]}
+          width={featured ? 1200 : 640}
+          sizes={
+            featured
+              ? '(max-width: 768px) 100vw, 820px'
+              : horizontal
+                ? '(max-width: 720px) 100vw, 320px'
+                : '(max-width: 768px) 100vw, 560px'
+          }
+          loading={featured ? 'eager' : 'lazy'}
+          fetchpriority={featured ? 'high' : undefined}
+          class="article-card__img"
+        />
+      </a>
+    )
+  }
+
+  <div class="article-card__body">
+    <div class="article-card__meta">
+      {
+        !hideCategory && (
+          <>
+            <a class="article-card__category" href={categoryHref}>
+              {categoryMeta.label}
+            </a>
+            <span class="article-card__sep" aria-hidden="true">·</span>
+          </>
+        )
+      }
+      <time datetime={pubDate.toISOString()}>{formattedDate}</time>
+    </div>
+
+    {
+      headingLevel === 1 && (
+        <h1 class="article-card__title">
+          <a href={articleHref}>{title}</a>
+        </h1>
+      )
+    }
+    {
+      headingLevel === 2 && (
+        <h2 class="article-card__title">
+          <a href={articleHref}>{title}</a>
+        </h2>
+      )
+    }
+    {
+      headingLevel === 3 && (
+        <h3 class="article-card__title">
+          <a href={articleHref}>{title}</a>
+        </h3>
+      )
+    }
+
+    <p class="article-card__description">{description}</p>
+  </div>
+</article>
+
+<style>
+  .article-card {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+
+  .article-card__media {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--hairline);
+    background-color: var(--surface-subtle);
+  }
+
+  .article-card__img {
+    inline-size: 100%;
+    aspect-ratio: 1200 / 630;
+    object-fit: cover;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .article-card__img {
+      transition: transform 280ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .article-card:hover .article-card__img {
+      transform: scale(1.018);
+    }
+  }
+
+  .article-card__body {
+    display: grid;
+    gap: 0.55rem;
+    align-content: start;
+  }
+
+  .article-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .article-card__category {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .article-card__category:hover,
+  .article-card__category:focus-visible {
+    text-decoration: underline;
+  }
+
+  .article-card__sep {
+    color: var(--hairline-strong);
+  }
+
+  .article-card__title {
+    font-size: var(--text-h3);
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+  }
+
+  .article-card--featured .article-card__title {
+    font-size: clamp(1.85rem, 1.3rem + 2.3vw, 3.05rem);
+    line-height: 1.06;
+    letter-spacing: -0.026em;
+  }
+
+  .article-card--compact .article-card__title {
+    font-size: clamp(1.12rem, 1.04rem + 0.35vw, 1.32rem);
+    line-height: 1.24;
+  }
+
+  .article-card__title a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .article-card__title a:hover,
+  .article-card__title a:focus-visible {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.14em;
+  }
+
+  .article-card__description {
+    font-size: var(--text-sm);
+    line-height: 1.52;
+    color: var(--ink-secondary);
+    max-inline-size: 56ch;
+  }
+
+  .article-card--featured .article-card__description {
+    font-size: var(--text-lead);
+    line-height: 1.46;
+  }
+
+  /* Editorial horizontal row variant (category indexes) */
+  .article-card--horizontal {
+    grid-template-columns: minmax(0, 1fr) clamp(13.5rem, 27vw, 20.5rem);
+    grid-template-areas: 'body media';
+    align-items: center;
+    gap: 1.25rem clamp(1.5rem, 4vw, 3.25rem);
+  }
+
+  .article-card--horizontal .article-card__body {
+    grid-area: body;
+    gap: 0.65rem;
+  }
+
+  .article-card--horizontal .article-card__media {
+    grid-area: media;
+    border-radius: var(--radius-lg);
+  }
+
+  .article-card--horizontal .article-card__title {
+    font-size: clamp(1.3rem, 1.05rem + 0.85vw, 1.78rem);
+    line-height: 1.15;
+    letter-spacing: -0.022em;
+  }
+
+  .article-card--horizontal .article-card__description {
+    font-size: var(--text-base);
+    line-height: 1.54;
+    max-inline-size: 56ch;
+  }
+
+  @media (max-width: 720px) {
+    .article-card--horizontal {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        'media'
+        'body';
+      gap: 1rem;
+    }
+  }
+</style>

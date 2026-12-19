@@ -1,0 +1,173 @@
+/* Instrument Sans variable font (OFL 1.1 license in /fonts/OFL.txt) */
+@font-face {
+  font-family: "Instrument Sans";
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/instrument-sans-var.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: light dark;
+
+  /* Editorial light palette (warm paper + deep ink + vermilion print accent) */
+  --surface: #f7f4ec;
+  --surface-elevated: #ffffff;
+  --surface-subtle: #ede8dc;
+  --ink: #111317;
+  --ink-secondary: #3c434f;
+  --ink-muted: #58606d;
+  --accent: #09754f;
+  --accent-hover: #065a3c;
+  --accent-fill: #12b67e;
+  --accent-on-fill: #000000;
+  --brand-prompt: #09754f;
+  --hairline: rgba(17, 19, 23, 0.14);
+  --hairline-strong: rgba(17, 19, 23, 0.28);
+  --focus-ring: #111317;
+  --focus-halo: #ffffff;
+
+  /* Liquid Glass optical tokens (light) */
+  --glass-bg: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 252, 246, 0.48) 54%,
+    rgba(244, 236, 222, 0.62) 100%
+  );
+  --glass-bg-subtle: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.66) 0%,
+    rgba(252, 248, 240, 0.42) 100%
+  );
+  --glass-sheen: radial-gradient(
+      115% 95% at 10% 0%,
+      rgba(255, 255, 255, 0.92) 0%,
+      rgba(255, 255, 255, 0) 56%
+    ),
+    radial-gradient(
+      78% 72% at 94% 100%,
+      rgba(18, 182, 126, 0.09) 0%,
+      rgba(18, 182, 126, 0) 64%
+    );
+  --glass-quote-sheen: radial-gradient(
+      105% 90% at 8% 0%,
+      rgba(255, 255, 255, 0.85) 0%,
+      rgba(255, 255, 255, 0) 54%
+    ),
+    radial-gradient(
+      70% 70% at 92% 95%,
+      rgba(17, 19, 23, 0.04) 0%,
+      rgba(17, 19, 23, 0) 62%
+    );
+  --glass-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.94),
+    inset 1px 0 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(17, 19, 23, 0.045),
+    0 16px 36px -16px rgba(17, 19, 23, 0.14),
+    0 3px 10px -2px rgba(17, 19, 23, 0.055);
+  --glass-shadow-subtle:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -1px 0 rgba(17, 19, 23, 0.035),
+    0 12px 28px -14px rgba(17, 19, 23, 0.11),
+    0 2px 8px -2px rgba(17, 19, 23, 0.045);
+
+  /* Typography */
+  --font-sans: "Instrument Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, monospace;
+
+  /* Fluid type scale */
+  --text-xs: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+  --text-sm: clamp(0.92rem, 0.89rem + 0.12vw, 0.98rem);
+  --text-base: clamp(1.03rem, 0.99rem + 0.2vw, 1.125rem);
+  --text-lead: clamp(1.14rem, 1.06rem + 0.4vw, 1.35rem);
+  --text-h3: clamp(1.22rem, 1.1rem + 0.5vw, 1.48rem);
+  --text-h2: clamp(1.52rem, 1.28rem + 1vw, 2.05rem);
+  --text-h1: clamp(2.05rem, 1.45rem + 2.6vw, 3.45rem);
+  --text-display: clamp(2.15rem, 1.4rem + 3.2vw, 3.85rem);
+
+  /* Layout & measure */
+  --measure: 68ch;
+  --container-max: 76rem;
+  --gutter: clamp(1.125rem, 3.6vw, 2.75rem);
+
+  /* Spacing scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-glass: 20px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Quiet dark ground within 5 lightness points of black */
+    --surface: #101216;
+    --surface-elevated: #171a20;
+    --surface-subtle: #1c2028;
+    --ink: #f3f1eb;
+    --ink-secondary: #c8ccd5;
+    --ink-muted: #989fab;
+    --accent: #12b67e;
+    --accent-hover: #34d399;
+    --accent-fill: #12b67e;
+    --accent-on-fill: #000000;
+    --brand-prompt: #12b67e;
+    --hairline: rgba(243, 241, 235, 0.14);
+    --hairline-strong: rgba(243, 241, 235, 0.26);
+    --focus-ring: #f3f1eb;
+    --focus-halo: #101216;
+
+    /* Liquid Glass optical tokens (dark) */
+    --glass-bg: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.095) 0%,
+      rgba(255, 255, 255, 0.035) 54%,
+      rgba(255, 255, 255, 0.06) 100%
+    );
+    --glass-bg-subtle: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.075) 0%,
+      rgba(255, 255, 255, 0.025) 100%
+    );
+    --glass-sheen: radial-gradient(
+        110% 85% at 10% 0%,
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(255, 255, 255, 0) 54%
+      ),
+      radial-gradient(
+        75% 70% at 92% 100%,
+        rgba(18, 182, 126, 0.14) 0%,
+        rgba(18, 182, 126, 0) 64%
+      );
+    --glass-quote-sheen: radial-gradient(
+        105% 85% at 8% 0%,
+        rgba(255, 255, 255, 0.12) 0%,
+        rgba(255, 255, 255, 0) 52%
+      ),
+      radial-gradient(
+        75% 70% at 92% 95%,
+        rgba(18, 182, 126, 0.08) 0%,
+        rgba(18, 182, 126, 0) 62%
+      );
+    --glass-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      inset 1px 0 0 rgba(255, 255, 255, 0.09),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+      0 20px 44px -16px rgba(0, 0, 0, 0.68),
+      0 4px 14px -2px rgba(0, 0, 0, 0.42);
+    --glass-shadow-subtle:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+      0 14px 34px -14px rgba(0, 0, 0, 0.56),
+      0 3px 10px -2px rgba(0, 0, 0, 0.34);
+  }
+}

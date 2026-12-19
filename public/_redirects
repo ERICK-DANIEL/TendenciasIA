@@ -1,0 +1,7 @@
+# Redirecciones permanentes manuales (301)
+# Añadir siempre aquí arriba, antes de las reglas paramétricas 302.
+
+# Atajos paramétricos para campañas sociales (302)
+/tt /?utm_source=tiktok&utm_medium=social 302
+/tt/:slug /articulos/:slug/?utm_source=tiktok&utm_medium=social 302
+/x/:slug /articulos/:slug/?utm_source=x&utm_medium=social 302

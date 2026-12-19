@@ -1,0 +1,215 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import ArticleCard from '@components/ArticleCard.astro';
+import { SITE } from '@data/site';
+import { getActiveCategories, getPublishedArticles } from '@lib/articles';
+
+const articles = await getPublishedArticles();
+const activeCategories = await getActiveCategories();
+const [featuredArticle, ...restArticles] = articles;
+const sideArticles = restArticles.slice(0, 3);
+const gridArticles = restArticles.slice(3);
+---
+
+<BaseLayout title={SITE.title} description={SITE.description}>
+  {
+    featuredArticle ? (
+      <section class="dispatch container" aria-label="Portada editorial">
+        <div class="dispatch__lead">
+          <ArticleCard article={featuredArticle} featured headingLevel={1} />
+        </div>
+
+        <aside class="dispatch__rail" aria-label="Resumen editorial">
+          {sideArticles.length > 0 ? (
+            <div class="rail-list">
+              <p class="rail-heading">También reciente</p>
+              {sideArticles.map((article) => (
+                <div class="rail-item">
+                  <ArticleCard article={article} compact headingLevel={2} />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div class="colophon">
+              <p class="colophon__heading">Sobre esta edición</p>
+              <p class="colophon__copy">
+                Noticias, modelos y análisis técnico de inteligencia artificial
+                escritos en español por el {SITE.author}, siempre con fuentes
+                primarias verificables.
+              </p>
+
+              {activeCategories.length > 0 && (
+                <div class="colophon__block">
+                  <p class="colophon__sub">Secciones activas</p>
+                  <ul class="colophon__links">
+                    {activeCategories.map((cat) => (
+                      <li>
+                        <a href={`/categorias/${cat.key}/`}>
+                          {cat.label} ({cat.count})
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div class="colophon__actions">
+                <a class="ts-button" href={`/articulos/${featuredArticle.id}/`}>
+                  Leer artículo completo
+                </a>
+              </div>
+            </div>
+          )}
+        </aside>
+      </section>
+    ) : (
+      <section class="empty-state container">
+        <h1>{SITE.title}</h1>
+        <p>{SITE.description}</p>
+      </section>
+    )
+  }
+
+  {
+    gridArticles.length > 0 && (
+      <section class="archive container" aria-labelledby="recientes-titulo">
+        <header class="archive__header">
+          <h2 id="recientes-titulo" class="archive__title">
+            Artículos anteriores
+          </h2>
+        </header>
+        <div class="archive__grid">
+          {gridArticles.map((article) => (
+            <ArticleCard article={article} headingLevel={3} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .dispatch {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    gap: clamp(2rem, 4.5vw, 3.75rem);
+    align-items: start;
+    padding-block: clamp(2rem, 4.5vw, 3.5rem) clamp(3rem, 6vw, 4.75rem);
+  }
+
+  @media (max-width: 860px) {
+    .dispatch {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .dispatch__rail {
+    border-inline-start: 1px solid var(--hairline);
+    padding-inline-start: clamp(1.25rem, 3vw, 2.25rem);
+  }
+
+  @media (max-width: 860px) {
+    .dispatch__rail {
+      border-inline-start: 0;
+      border-block-start: 1px solid var(--hairline);
+      padding-inline-start: 0;
+      padding-block-start: var(--space-5);
+    }
+  }
+
+  .rail-heading,
+  .colophon__heading {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--ink);
+    margin-block-end: var(--space-4);
+  }
+
+  .rail-list {
+    display: grid;
+  }
+
+  .rail-item {
+    padding-block: var(--space-4);
+    border-block-start: 1px solid var(--hairline);
+  }
+
+  .rail-item:first-of-type {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+
+  .colophon {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .colophon__copy {
+    font-size: var(--text-sm);
+    line-height: 1.58;
+    color: var(--ink-secondary);
+  }
+
+  .colophon__block {
+    padding-block-start: var(--space-4);
+    border-block-start: 1px solid var(--hairline);
+  }
+
+  .colophon__sub {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--ink-muted);
+    margin-block-end: var(--space-2);
+  }
+
+  .colophon__links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.35rem;
+    font-size: var(--text-sm);
+  }
+
+  .colophon__links a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 38px;
+    font-weight: 500;
+  }
+
+  .colophon__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.25rem;
+    padding-block-start: var(--space-2);
+  }
+
+  .archive {
+    padding-block: clamp(2.25rem, 4.5vw, 3.5rem) clamp(3.5rem, 6vw, 5rem);
+    border-block-start: 1px solid var(--hairline-strong);
+  }
+
+  .archive__header {
+    margin-block-end: var(--space-6);
+  }
+
+  .archive__title {
+    font-size: var(--text-h2);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .archive__grid {
+    display: grid;
+    gap: clamp(2rem, 4vw, 3rem);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  }
+
+  .empty-state {
+    padding-block: var(--space-8);
+    display: grid;
+    gap: var(--space-4);
+  }
+</style>

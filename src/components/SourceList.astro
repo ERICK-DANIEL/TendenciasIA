@@ -1,0 +1,96 @@
+---
+export interface SourceItem {
+  readonly label: string;
+  readonly url: string;
+}
+
+export interface Props {
+  sources: readonly SourceItem[];
+}
+
+const { sources } = Astro.props;
+
+function getHostname(rawUrl: string): string {
+  try {
+    return new URL(rawUrl).hostname.replace(/^www\./, '');
+  } catch {
+    return rawUrl;
+  }
+}
+---
+
+<section
+  data-sources-list
+  class="sources-section"
+  aria-labelledby="fuentes-titulo"
+>
+  <h2 id="fuentes-titulo" class="sources-section__title">
+    Fuentes consultadas
+  </h2>
+  <ol class="sources-list">
+    {
+      sources.map((source) => (
+        <li class="sources-list__item">
+          <a
+            class="sources-list__link"
+            href={source.url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {source.label}
+          </a>
+          <span class="sources-list__domain">{getHostname(source.url)}</span>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .sources-section {
+    padding-block-start: var(--space-5);
+    border-block-start: 1px solid var(--hairline);
+  }
+
+  .sources-section__title {
+    font-size: var(--text-h3);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    margin-block-end: var(--space-4);
+  }
+
+  .sources-list {
+    margin: 0;
+    padding-inline-start: 1.35rem;
+    display: grid;
+    gap: 0.8rem;
+  }
+
+  .sources-list__item {
+    color: var(--ink-muted);
+    font-size: var(--text-sm);
+    line-height: 1.48;
+  }
+
+  .sources-list__link {
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--hairline-strong);
+    text-underline-offset: 0.2em;
+    word-break: break-word;
+  }
+
+  .sources-list__link:hover,
+  .sources-list__link:focus-visible {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+
+  .sources-list__domain {
+    display: inline-block;
+    margin-inline-start: 0.5rem;
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+  }
+</style>

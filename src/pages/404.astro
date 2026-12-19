@@ -1,0 +1,94 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import ArticleCard from '@components/ArticleCard.astro';
+import { getPublishedArticles } from '@lib/articles';
+
+const recentArticles = (await getPublishedArticles()).slice(0, 3);
+---
+
+<BaseLayout
+  title="Página no encontrada"
+  description="La dirección solicitada no existe o cambió de ubicación en TendenciasIA."
+  noindex={true}
+>
+  <section class="not-found container">
+    <div class="not-found__hero reading-column">
+      <p class="not-found__code">Error 404</p>
+      <h1 class="not-found__title">No encontramos esta página</h1>
+      <p class="not-found__copy">
+        Es posible que el enlace esté incompleto o que la dirección ya no exista.
+        Puedes volver a la portada o abrir uno de los artículos recientes.
+      </p>
+      <div class="not-found__actions">
+        <a class="ts-button" href="/">Volver a la portada</a>
+      </div>
+    </div>
+
+    {
+      recentArticles.length > 0 && (
+        <section class="not-found__recent" aria-labelledby="recientes-404">
+          <h2 id="recientes-404" class="not-found__sub">
+            Artículos recientes
+          </h2>
+          <div class="not-found__grid">
+            {recentArticles.map((article) => (
+              <ArticleCard article={article} headingLevel={3} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(3.5rem, 6vw, 5rem);
+  }
+
+  .not-found__hero {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .not-found__code {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .not-found__title {
+    font-size: var(--text-h1);
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+  }
+
+  .not-found__copy {
+    font-size: var(--text-lead);
+    line-height: 1.5;
+    color: var(--ink-secondary);
+  }
+
+  .not-found__actions {
+    margin-block-start: var(--space-2);
+  }
+
+  .not-found__recent {
+    margin-block-start: clamp(3rem, 6vw, 4.5rem);
+    padding-block-start: var(--space-6);
+    border-block-start: 1px solid var(--hairline-strong);
+  }
+
+  .not-found__sub {
+    font-size: var(--text-h2);
+    line-height: 1.18;
+    margin-block-end: var(--space-5);
+  }
+
+  .not-found__grid {
+    display: grid;
+    gap: clamp(1.75rem, 3.5vw, 2.5rem);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  }
+</style>

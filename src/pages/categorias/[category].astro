@@ -1,0 +1,112 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import ArticleCard from '@components/ArticleCard.astro';
+import {
+  getActiveCategories,
+  getPublishedArticles,
+  type ActiveCategory,
+} from '@lib/articles';
+
+export async function getStaticPaths() {
+  const articles = await getPublishedArticles();
+  const activeCategories = await getActiveCategories();
+
+  return activeCategories.map((category) => ({
+    params: { category: category.key },
+    props: {
+      category,
+      articles: articles.filter((a) => a.data.category === category.key),
+    },
+  }));
+}
+
+export interface Props {
+  category: ActiveCategory;
+  articles: CollectionEntry<'articulos'>[];
+}
+
+const { category, articles } = Astro.props;
+const countLabel =
+  articles.length === 1 ? '1 artículo' : `${articles.length} artículos`;
+---
+
+<BaseLayout title={category.label} description={category.description}>
+  <section class="category-page container">
+    <div class="category-shell">
+      <header class="category-header">
+        <p class="category-count">{countLabel}</p>
+        <h1 class="category-title">{category.label}</h1>
+        <p class="category-description">{category.description}</p>
+      </header>
+
+      <div class="category-list">
+        {
+          articles.map((article) => (
+            <div class="category-item">
+              <ArticleCard
+                article={article}
+                horizontal
+                hideCategory
+                headingLevel={2}
+              />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .category-page {
+    padding-block: clamp(2rem, 4.5vw, 3.5rem) clamp(3.5rem, 6vw, 5rem);
+  }
+
+  .category-shell {
+    max-inline-size: 64rem;
+    margin-inline: auto;
+  }
+
+  .category-header {
+    display: grid;
+    gap: 0.7rem;
+    padding-block-end: var(--space-6);
+    margin-block-end: var(--space-6);
+    border-block-end: 1px solid var(--hairline-strong);
+  }
+
+  .category-count {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .category-title {
+    font-size: var(--text-h1);
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+  }
+
+  .category-description {
+    font-size: var(--text-lead);
+    line-height: 1.48;
+    color: var(--ink-secondary);
+    max-inline-size: 58ch;
+  }
+
+  .category-list {
+    display: grid;
+  }
+
+  .category-item {
+    padding-block: clamp(1.5rem, 3vw, 2.25rem);
+    border-block-start: 1px solid var(--hairline);
+  }
+
+  .category-item:first-child {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+</style>
