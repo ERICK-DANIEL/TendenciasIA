@@ -93,4 +93,20 @@ function getHostname(rawUrl: string): string {
     font-size: var(--text-xs);
     color: var(--ink-muted);
   }
+
+  @media (max-width: 560px) {
+    .sources-list {
+      gap: 1.05rem;
+    }
+
+    .sources-list__item {
+      line-height: 1.52;
+    }
+
+    .sources-list__domain {
+      display: block;
+      margin-inline-start: 0;
+      margin-block-start: 0.22rem;
+    }
+  }
 </style>

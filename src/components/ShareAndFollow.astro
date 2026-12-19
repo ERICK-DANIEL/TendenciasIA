@@ -87,6 +87,10 @@ const hasSocialLinks = Boolean(SITE.social.x || SITE.social.tiktok);
   }
 
   @media (max-width: 640px) {
+    .share-follow {
+      margin-block-start: var(--space-6);
+    }
+
     .share-follow--split {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -136,7 +140,7 @@ const hasSocialLinks = Boolean(SITE.social.x || SITE.social.tiktok);
   .share-follow__links a {
     display: inline-flex;
     align-items: center;
-    min-block-size: 40px;
+    min-block-size: 44px;
     font-size: var(--text-sm);
     font-weight: 500;
   }

@@ -15,30 +15,32 @@ const currentPath = Astro.url.pathname;
       aria-label={SITE.title}
       aria-current={currentPath === '/' ? 'page' : undefined}
     >
-      <span class="brand__text">{SITE.title}</span>
-      <svg
-        class="brand__prompt"
-        viewBox="0 0 46 28"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path
-          class="brand__chevron"
-          d="M4 3.5L14.5 14L4 24.5"
-          stroke="currentColor"
-          stroke-width="4.8"
-          stroke-linecap="square"
-          stroke-linejoin="miter"
-        />
-        <rect
-          class="brand__cursor"
-          x="23"
-          y="22"
-          width="21"
-          height="4.8"
-          fill="currentColor"
-        />
-      </svg>
+      <span class="brand__lockup">
+        <span class="brand__text">{SITE.title}</span>
+        <svg
+          class="brand__prompt"
+          viewBox="0 0 46 28"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            class="brand__chevron"
+            d="M4 3.5L14.5 14L4 24.5"
+            stroke="currentColor"
+            stroke-width="4.8"
+            stroke-linecap="square"
+            stroke-linejoin="miter"
+          />
+          <rect
+            class="brand__cursor"
+            x="23"
+            y="22"
+            width="21"
+            height="4.8"
+            fill="currentColor"
+          />
+        </svg>
+      </span>
     </a>
 
     <div class="site-search" data-site-search role="search">
@@ -141,8 +143,8 @@ const currentPath = Astro.url.pathname;
     grid-area: brand;
     justify-self: start;
     display: inline-flex;
-    align-items: baseline;
-    gap: 0.28em;
+    align-items: center;
+    min-block-size: 44px;
     color: var(--ink);
     text-decoration: none;
     font-size: clamp(1.38rem, 1.1rem + 0.85vw, 1.85rem);
@@ -150,6 +152,12 @@ const currentPath = Astro.url.pathname;
     letter-spacing: -0.025em;
     line-height: 1.05;
     font-synthesis: none;
+  }
+
+  .brand__lockup {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.28em;
   }
 
   .brand:hover,
@@ -229,7 +237,7 @@ const currentPath = Astro.url.pathname;
   .site-search__input {
     inline-size: 100%;
     min-block-size: 40px;
-    padding: 0.45rem 2.1rem 0.45rem 2.35rem;
+    padding: 0.45rem 2.65rem 0.45rem 2.35rem;
     border: 0;
     border-radius: 999px;
     background: var(--glass-bg-subtle);
@@ -252,18 +260,18 @@ const currentPath = Astro.url.pathname;
 
   .site-search__clear {
     position: absolute;
-    inset-inline-end: 0.35rem;
+    inset-inline-end: 0.15rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    inline-size: 28px;
-    block-size: 28px;
+    inline-size: 40px;
+    block-size: 40px;
     padding: 0;
     border: 0;
     border-radius: 999px;
     background: transparent;
     color: var(--ink-muted);
-    font-size: 1.15rem;
+    font-size: 1.2rem;
     line-height: 1;
     cursor: pointer;
   }
@@ -345,23 +353,73 @@ const currentPath = Astro.url.pathname;
     color: var(--ink-muted);
   }
 
-  @media (max-width: 920px) {
+  @media (max-width: 960px) {
     .site-header__inner {
       grid-template-columns: auto minmax(0, 1fr);
       grid-template-areas:
         'brand nav'
         'search search';
-      gap: 0.65rem 1rem;
+      gap: 0.6rem 1rem;
     }
 
     .site-search__input {
       min-block-size: 44px;
+      font-size: 1rem;
     }
 
     .site-search__panel {
       inset-inline: 0;
       transform: none;
       inline-size: 100%;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .site-header__inner {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        'brand'
+        'nav'
+        'search';
+      gap: 0.25rem;
+      padding-block: 0.6rem 0.85rem;
+    }
+
+    .brand {
+      min-block-size: 40px;
+      font-size: clamp(1.32rem, 5.2vw, 1.55rem);
+    }
+
+    .site-nav {
+      justify-self: stretch;
+      justify-content: flex-start;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      gap: 1.25rem;
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+      font-size: 0.95rem;
+    }
+
+    .site-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .site-nav__link {
+      flex: none;
+      white-space: nowrap;
+      min-block-size: 40px;
+    }
+
+    .site-search {
+      margin-block-start: 0.3rem;
+    }
+
+    .site-search__panel {
+      max-block-size: min(22rem, 55svh);
     }
   }
 </style>

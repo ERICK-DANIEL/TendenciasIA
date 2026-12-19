@@ -151,6 +151,10 @@ const formattedDate = formatSpanishDate(pubDate);
   }
 
   .article-card__category {
+    display: inline-flex;
+    align-items: center;
+    padding-block: 0.55rem;
+    margin-block: -0.55rem;
     color: var(--accent);
     font-weight: 600;
     text-decoration: none;
@@ -172,9 +176,16 @@ const formattedDate = formatSpanishDate(pubDate);
   }
 
   .article-card--featured .article-card__title {
-    font-size: clamp(1.85rem, 1.3rem + 2.3vw, 3.05rem);
-    line-height: 1.06;
-    letter-spacing: -0.026em;
+    font-size: clamp(1.55rem, 1.08rem + 2.2vw, 3.05rem);
+    line-height: 1.12;
+    letter-spacing: -0.024em;
+  }
+
+  @media (min-width: 641px) {
+    .article-card--featured .article-card__title {
+      line-height: 1.06;
+      letter-spacing: -0.026em;
+    }
   }
 
   .article-card--compact .article-card__title {

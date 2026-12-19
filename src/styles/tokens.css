@@ -78,17 +78,17 @@
   /* Fluid type scale */
   --text-xs: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
   --text-sm: clamp(0.92rem, 0.89rem + 0.12vw, 0.98rem);
-  --text-base: clamp(1.03rem, 0.99rem + 0.2vw, 1.125rem);
-  --text-lead: clamp(1.14rem, 1.06rem + 0.4vw, 1.35rem);
-  --text-h3: clamp(1.22rem, 1.1rem + 0.5vw, 1.48rem);
-  --text-h2: clamp(1.52rem, 1.28rem + 1vw, 2.05rem);
-  --text-h1: clamp(2.05rem, 1.45rem + 2.6vw, 3.45rem);
-  --text-display: clamp(2.15rem, 1.4rem + 3.2vw, 3.85rem);
+  --text-base: clamp(1.02rem, 0.98rem + 0.2vw, 1.125rem);
+  --text-lead: clamp(1.04rem, 0.96rem + 0.45vw, 1.35rem);
+  --text-h3: clamp(1.16rem, 1.04rem + 0.55vw, 1.48rem);
+  --text-h2: clamp(1.38rem, 1.16rem + 1.1vw, 2.05rem);
+  --text-h1: clamp(1.68rem, 1.15rem + 2.5vw, 3.45rem);
+  --text-display: clamp(1.8rem, 1.18rem + 3.1vw, 3.85rem);
 
   /* Layout & measure */
   --measure: 68ch;
   --container-max: 76rem;
-  --gutter: clamp(1.125rem, 3.6vw, 2.75rem);
+  --gutter: clamp(1rem, 3.8vw, 2.75rem);
 
   /* Spacing scale */
   --space-1: 0.25rem;
