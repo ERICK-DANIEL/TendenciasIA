@@ -9,8 +9,10 @@ const year = new Date().getUTCFullYear();
     <p class="site-footer__copy">© {year} tendenciasia</p>
 
     <nav class="site-footer__nav" aria-label="Enlaces del sitio">
-      <a href="/acerca/">Acerca</a>
-      <a href="/privacidad/">Privacidad</a>
+      <a href="/acerca/">Sobre nosotros</a>
+      <a href="/acerca/#criterio-editorial">Criterio editorial</a>
+      <a href="/privacidad/">Política de privacidad</a>
+      <a href="/rss.xml">RSS</a>
       {
         SITE.social.x && (
           <a href={SITE.social.x} target="_blank" rel="noopener noreferrer">

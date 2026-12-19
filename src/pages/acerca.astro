@@ -1,20 +1,51 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
 import { SITE } from '@data/site';
+import { formatSpanishDate } from '@lib/articles';
+import { buildStaticPageSchema } from '@lib/schema';
 
-const title = 'Acerca de TendenciasIA';
+const title = 'Acerca del proyecto y criterio editorial';
 const description =
-  'Propósito editorial, metodología de fuentes verificables y datos del autor de TendenciasIA.';
+  'Conoce al equipo de TendenciasIA, nuestra metodología con fuentes primarias verificables, correcciones y política editorial.';
+const publishedIso = '2026-12-17T00:00:00Z';
+const updatedIso = '2026-12-19T00:00:00Z';
+
+const aboutJsonLd = buildStaticPageSchema({
+  pageUrl: `${SITE.url}/acerca/`,
+  type: 'AboutPage',
+  name: 'Acerca de TendenciasIA',
+  breadcrumbName: 'Acerca',
+  description,
+  datePublished: publishedIso,
+  dateModified: updatedIso,
+});
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout
+  title={title}
+  seoTitle={`${title} | ${SITE.title}`}
+  description={description}
+  jsonLd={aboutJsonLd}
+  publishedTime={publishedIso}
+  modifiedTime={updatedIso}
+>
   <section class="page-shell container">
     <div class="reading-column">
       <header class="page-header">
+        <nav class="page-breadcrumb" aria-label="Ruta de navegación">
+          <a href="/">Inicio</a>
+          <span class="meta-sep" aria-hidden="true">/</span>
+          <span>Acerca</span>
+        </nav>
         <h1 class="page-title">Acerca de TendenciasIA</h1>
         <p class="page-lead">
-          Un archivo propio en español para leer sobre inteligencia artificial con
-          contexto técnico y fuentes directas.
+          Un archivo independiente en español para leer sobre inteligencia
+          artificial con contexto técnico, cifras verificadas y fuentes
+          primarias abiertas.
+        </p>
+        <p class="page-meta">
+          Editado por <strong>{SITE.author}</strong> · Actualizado
+          el <time datetime={updatedIso}>{formatSpanishDate(updatedIso)}</time>
         </p>
       </header>
 
@@ -23,29 +54,68 @@ const description =
         <p>
           TendenciasIA (<code>tendenciasia.dev</code>) es una publicación
           independiente creada y editada por el <strong>{SITE.author}</strong>.
-          Nace como el espacio de lectura larga para profundizar en temas que
-          primero aparecen como hilos breves o videos cortos en redes sociales.
+          Nace como un espacio de lectura reposada para profundizar en
+          lanzamientos de modelos, herramientas para desarrolladores y análisis
+          técnico que suelen perder matices en publicaciones breves de redes
+          sociales.
+        </p>
+        <p>
+          El sitio prioriza el idioma español de México con terminología técnica
+          precisa: mantenemos los nombres originales de arquitecturas, APIs,
+          protocolos y benchmarks cuando traducirlos dificultaría buscar la
+          documentación oficial.
         </p>
 
-        <h2>Criterio editorial y transparencia</h2>
+        <h2 id="criterio-editorial">Criterio editorial y transparencia</h2>
         <p>
-          La redacción de los borradores puede apoyarse en herramientas locales de
+          La redacción de borradores puede apoyarse en herramientas locales de
           inteligencia artificial para estructurar notas y acelerar la edición.
-          Sin embargo, cada artículo publicado pasa por revisión humana directa,
-          incluye una valoración explícita del autor y exige enlaces a fuentes
-          primarias verificables (anuncios oficiales, artículos científicos,
-          documentación o repositorios).
+          Antes de publicarse, cada artículo cumple cuatro reglas fijas:
         </p>
+        <ul>
+          <li>
+            <strong>Revisión humana directa:</strong> ningún borrador se publica
+            de forma automática; todo texto se contrasta manualmente frente a la
+            documentación o repositorio original.
+          </li>
+          <li>
+            <strong>Fuentes primarias obligatorias:</strong> cada artículo
+            enlaza anuncios oficiales, fichas técnicas, artículos científicos o
+            repositorios públicos que permiten comprobar cada cifra.
+          </li>
+          <li>
+            <strong>Valoración explícita del autor:</strong> distinguimos entre
+            los datos anunciados por el fabricante y la lectura práctica sobre su
+            impacto real en flujos de desarrollo.
+          </li>
+          <li>
+            <strong>Gráficos declarativos y reproducibles:</strong> cuando un
+            análisis incluye visualizaciones de datos, se compilan directamente
+            desde cifras locales a gráficos vectoriales, nunca con texto generado
+            por modelos de imagen.
+          </li>
+        </ul>
+
+        <h2>Correcciones y actualizaciones</h2>
         <p>
-          Cuando un texto incluye gráficos de datos, estos se generan a partir de
-          cifras declarativas locales compiladas directamente a gráficos
-          vectoriales, sin texto generado por modelos de imagen.
+          El ecosistema de inteligencia artificial cambia con rapidez: precios de
+          API, disponibilidad regional y resultados de evaluaciones pueden
+          modificarse tras el anuncio inicial. Cuando detectamos una inexactitud
+          o actualización relevante, corregimos el artículo de forma transparente
+          y registramos la fecha de modificación visible en la cabecera junto con
+          las nuevas fuentes verificadas.
         </p>
 
-        <h2>Dónde seguir las actualizaciones</h2>
+        <h2>Privacidad y dónde seguir las actualizaciones</h2>
+        <p>
+          TendenciasIA funciona como sitio estático sin cookies publicitarias ni
+          cuentas de usuario; puedes consultar todos los detalles en nuestra{' '}
+          <a href="/privacidad/">política de privacidad</a>.
+        </p>
         <p>
           Publicamos los nuevos artículos directamente en la{' '}
-          <a href="/">portada de tendenciasia.dev</a>.
+          <a href="/">portada de tendenciasia.dev</a> y mediante nuestro{' '}
+          <a href="/rss.xml">canal RSS oficial</a>.
           {
             (SITE.social.x || SITE.social.tiktok) && (
               <>
@@ -92,6 +162,30 @@ const description =
     border-block-end: 1px solid var(--hairline-strong);
   }
 
+  .page-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+  }
+
+  .page-breadcrumb a {
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+
+  .page-breadcrumb a:hover,
+  .page-breadcrumb a:focus-visible {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .meta-sep {
+    color: var(--hairline-strong);
+  }
+
   .page-title {
     font-size: var(--text-h1);
     line-height: 1.08;
@@ -102,5 +196,10 @@ const description =
     font-size: var(--text-lead);
     line-height: 1.48;
     color: var(--ink-secondary);
+  }
+
+  .page-meta {
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
   }
 </style>

@@ -1,6 +1,6 @@
 ---
-title: "Google lanza Gemini Helium: más rápido, menos tokens y cinco niveles de razonamiento"
-description: "Google presenta Gemini Helium (gemini-helium), sucesor de Hydrogen con contexto de 1M de tokens, 40% menos tokens de salida y el mismo precio por API."
+title: "Gemini Helium: más rápido y 40% menos tokens"
+description: "Google presenta Gemini Helium (gemini-helium) con 1M de contexto, 40% menos tokens de salida y cinco niveles de razonamiento."
 pubDate: 2026-12-18T00:00:00Z
 category: modelos
 tags:
@@ -10,7 +10,7 @@ tags:
   - agentes
   - benchmarks
 heroImage: ./hero.webp
-heroImageAlt: "Imagen oficial de presentación de Gemini Helium: logotipo blanco rodeado por un halo luminoso sobre fondo borgoña oscuro"
+heroImageAlt: "Logotipo blanco de Gemini Helium rodeado por un halo luminoso sobre fondo borgoña oscuro"
 heroImageCredit: "Google DeepMind"
 heroImageCreditUrl: "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/"
 authorTakeaway: "Lo más relevante de Gemini Helium no es solo subir de puntaje en benchmarks, sino bajar más de 40% los tokens de salida al mismo precio por millón que Hydrogen. Para flujos reales con subagentes y código, la eficiencia y la disciplina al editar pesan tanto como la inteligencia bruta."

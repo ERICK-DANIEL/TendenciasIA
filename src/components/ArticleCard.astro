@@ -7,6 +7,7 @@ import { formatSpanishDate } from '@lib/articles';
 export interface Props {
   article: CollectionEntry<'articulos'>;
   featured?: boolean;
+  priority?: boolean;
   compact?: boolean;
   horizontal?: boolean;
   hideCategory?: boolean;
@@ -16,6 +17,7 @@ export interface Props {
 const {
   article,
   featured = false,
+  priority = featured,
   compact = false,
   horizontal = false,
   hideCategory = false,
@@ -41,6 +43,7 @@ const formattedDate = formatSpanishDate(pubDate);
   {
     !compact && (
       <a class="article-card__media" href={articleHref} tabindex="-1" aria-hidden="true">
+        <span class="sr-only">{title}</span>
         <Image
           src={heroImage}
           alt={heroImageAlt}
@@ -54,8 +57,8 @@ const formattedDate = formatSpanishDate(pubDate);
                 ? '(max-width: 720px) 100vw, 320px'
                 : '(max-width: 768px) 100vw, 560px'
           }
-          loading={featured ? 'eager' : 'lazy'}
-          fetchpriority={featured ? 'high' : undefined}
+          loading={priority ? 'eager' : 'lazy'}
+          fetchpriority={priority ? 'high' : undefined}
           class="article-card__img"
         />
       </a>

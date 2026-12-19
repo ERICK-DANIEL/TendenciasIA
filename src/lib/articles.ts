@@ -18,6 +18,8 @@ export interface ArticleLike {
 export interface ActiveCategory {
   readonly key: CategoryKey;
   readonly label: string;
+  readonly heading: string;
+  readonly seoTitle: string;
   readonly description: string;
   readonly count: number;
 }
@@ -130,6 +132,8 @@ export function computeActiveCategories<T extends ArticleLike>(
       active.push({
         key,
         label: CATEGORIES[key].label,
+        heading: CATEGORIES[key].heading,
+        seoTitle: CATEGORIES[key].seoTitle,
         description: CATEGORIES[key].description,
         count,
       });

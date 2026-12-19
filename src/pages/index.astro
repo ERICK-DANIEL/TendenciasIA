@@ -1,17 +1,49 @@
 ---
+import { getImage } from 'astro:assets';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import ArticleCard from '@components/ArticleCard.astro';
 import { SITE } from '@data/site';
 import { getActiveCategories, getPublishedArticles } from '@lib/articles';
+import { buildHomeSchema } from '@lib/schema';
 
 const articles = await getPublishedArticles();
 const activeCategories = await getActiveCategories();
 const [featuredArticle, ...restArticles] = articles;
 const sideArticles = restArticles.slice(0, 3);
 const gridArticles = restArticles.slice(3);
+
+const featuredSizes = '(max-width: 768px) 100vw, 820px';
+const featuredPreload = featuredArticle
+  ? await getImage({
+      src: featuredArticle.data.heroImage,
+      format: 'webp',
+      widths: [640, 1200],
+      width: 1200,
+    })
+  : undefined;
+
+const homeJsonLd = buildHomeSchema(
+  articles.map((article) => ({
+    title: article.data.title,
+    url: `${SITE.url}/articulos/${article.id}/`,
+  })),
+);
 ---
 
-<BaseLayout title={SITE.title} description={SITE.description}>
+<BaseLayout
+  title={SITE.title}
+  description={SITE.description}
+  jsonLd={homeJsonLd}
+  preloadImage={
+    featuredPreload
+      ? {
+          src: featuredPreload.src,
+          srcset: featuredPreload.srcSet.attribute,
+          sizes: featuredSizes,
+        }
+      : undefined
+  }
+>
   {
     featuredArticle ? (
       <section class="dispatch container" aria-label="Portada editorial">
@@ -20,7 +52,7 @@ const gridArticles = restArticles.slice(3);
         </div>
 
         <aside class="dispatch__rail" aria-label="Resumen editorial">
-          {sideArticles.length > 0 ? (
+          {sideArticles.length > 0 && (
             <div class="rail-list">
               <p class="rail-heading">También reciente</p>
               {sideArticles.map((article) => (
@@ -29,37 +61,38 @@ const gridArticles = restArticles.slice(3);
                 </div>
               ))}
             </div>
-          ) : (
-            <div class="colophon">
-              <p class="colophon__heading">Sobre esta edición</p>
-              <p class="colophon__copy">
-                Noticias, modelos y análisis técnico de inteligencia artificial
-                escritos en español por el {SITE.author}, siempre con fuentes
-                primarias verificables.
-              </p>
-
-              {activeCategories.length > 0 && (
-                <div class="colophon__block">
-                  <p class="colophon__sub">Secciones activas</p>
-                  <ul class="colophon__links">
-                    {activeCategories.map((cat) => (
-                      <li>
-                        <a href={`/categorias/${cat.key}/`}>
-                          {cat.label} ({cat.count})
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              <div class="colophon__actions">
-                <a class="ts-button" href={`/articulos/${featuredArticle.id}/`}>
-                  Leer artículo completo
-                </a>
-              </div>
-            </div>
           )}
+
+          <div class:list={['colophon', sideArticles.length > 0 && 'colophon--separated']}>
+            <p class="colophon__heading">Sobre esta edición</p>
+            <p class="colophon__copy">
+              Publicación independiente en español editada por el {SITE.author}.
+              Cubrimos lanzamientos de modelos, herramientas prácticas para
+              desarrolladores y análisis técnico de inteligencia artificial,
+              siempre con fuentes primarias verificables y sin relleno.
+            </p>
+
+            {activeCategories.length > 0 && (
+              <div class="colophon__block">
+                <p class="colophon__sub">Secciones activas</p>
+                <ul class="colophon__links">
+                  {activeCategories.map((cat) => (
+                    <li>
+                      <a href={`/categorias/${cat.key}/`}>
+                        {cat.heading} ({cat.count})
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div class="colophon__actions">
+              <a class="colophon__more" href="/acerca/">
+                Conoce nuestro criterio editorial
+              </a>
+            </div>
+          </div>
         </aside>
       </section>
     ) : (
@@ -144,6 +177,12 @@ const gridArticles = restArticles.slice(3);
     gap: var(--space-4);
   }
 
+  .colophon--separated {
+    margin-block-start: var(--space-5);
+    padding-block-start: var(--space-5);
+    border-block-start: 1px solid var(--hairline);
+  }
+
   .colophon__copy {
     font-size: var(--text-sm);
     line-height: 1.58;
@@ -174,7 +213,7 @@ const gridArticles = restArticles.slice(3);
   .colophon__links a {
     display: inline-flex;
     align-items: center;
-    min-block-size: 44px;
+    min-block-size: 40px;
     font-weight: 500;
   }
 
@@ -183,7 +222,17 @@ const gridArticles = restArticles.slice(3);
     flex-wrap: wrap;
     align-items: center;
     gap: 1rem 1.25rem;
-    padding-block-start: var(--space-2);
+  }
+
+  .colophon__more {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 40px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .archive {

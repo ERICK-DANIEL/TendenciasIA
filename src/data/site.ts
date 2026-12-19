@@ -10,32 +10,47 @@ function normalizeOptionalUrl(value: string | undefined): string | undefined {
 
 export interface CategoryMeta {
   readonly label: string;
+  readonly heading: string;
+  readonly seoTitle: string;
   readonly description: string;
 }
 
 export const CATEGORIES: Record<CategoryKey, CategoryMeta> = {
   noticias: {
     label: 'Noticias',
-    description: 'Novedades y anuncios recientes sobre inteligencia artificial.',
+    heading: 'Noticias de IA',
+    seoTitle: 'Noticias de IA: anuncios y novedades',
+    description:
+      'Novedades, lanzamientos y anuncios recientes sobre inteligencia artificial con contexto técnico y enlaces a fuentes primarias.',
   },
   modelos: {
     label: 'Modelos',
-    description: 'Lanzamientos, comparativas y capacidades de nuevos modelos de IA.',
+    heading: 'Modelos de IA',
+    seoTitle: 'Modelos de IA: lanzamientos y benchmarks',
+    description:
+      'Lanzamientos, comparativas, precios por API y benchmarks verificables de los nuevos modelos de inteligencia artificial en español.',
   },
   herramientas: {
     label: 'Herramientas',
-    description: 'Aplicaciones, utilidades y flujos prácticos alrededor de la IA.',
+    heading: 'Herramientas de IA',
+    seoTitle: 'Herramientas de IA: clientes, CLI y MCP',
+    description:
+      'Aplicaciones, utilidades, servidores MCP y flujos prácticos de inteligencia artificial analizados con pruebas y fuentes directas.',
   },
   analisis: {
     label: 'Análisis',
-    description: 'Contexto técnico y lectura en profundidad sobre tendencias de IA.',
+    heading: 'Análisis de IA',
+    seoTitle: 'Análisis de IA: contexto técnico profundo',
+    description:
+      'Contexto técnico, arquitectura y lectura en profundidad sobre tendencias de inteligencia artificial con fuentes primarias abiertas.',
   },
 };
 
 export const SITE = {
   title: 'TendenciasIA',
+  homeTitle: 'TendenciasIA: noticias, modelos y análisis de IA',
   description:
-    'Publicación personal en español sobre noticias, modelos, herramientas y análisis técnico de inteligencia artificial.',
+    'Publicación independiente en español sobre noticias, modelos, herramientas y análisis técnico de inteligencia artificial.',
   author: 'Equipo TendenciasIA',
   url: 'https://tendenciasia.dev',
   locale: 'es-MX',

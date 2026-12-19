@@ -223,4 +223,11 @@
   });
 
   updateClearButton();
+
+  const initialQuery = new URLSearchParams(window.location.search).get('q');
+  if (initialQuery && initialQuery.trim().length > 0) {
+    input.value = initialQuery.trim();
+    updateClearButton();
+    loadIndex().then((items) => renderResults(input.value, items));
+  }
 })();

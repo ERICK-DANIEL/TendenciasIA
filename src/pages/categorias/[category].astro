@@ -1,12 +1,15 @@
 ---
+import { getImage } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import ArticleCard from '@components/ArticleCard.astro';
+import { SITE } from '@data/site';
 import {
   getActiveCategories,
   getPublishedArticles,
   type ActiveCategory,
 } from '@lib/articles';
+import { buildCategorySchema } from '@lib/schema';
 
 export async function getStaticPaths() {
   const articles = await getPublishedArticles();
@@ -17,6 +20,7 @@ export async function getStaticPaths() {
     props: {
       category,
       articles: articles.filter((a) => a.data.category === category.key),
+      otherCategories: activeCategories.filter((c) => c.key !== category.key),
     },
   }));
 }
@@ -24,36 +28,104 @@ export async function getStaticPaths() {
 export interface Props {
   category: ActiveCategory;
   articles: CollectionEntry<'articulos'>[];
+  otherCategories: ActiveCategory[];
 }
 
-const { category, articles } = Astro.props;
+const { category, articles, otherCategories } = Astro.props;
 const countLabel =
   articles.length === 1 ? '1 artículo' : `${articles.length} artículos`;
+
+const pageUrl = `${SITE.url}/categorias/${category.key}/`;
+const leadSizes = '(max-width: 720px) 100vw, 320px';
+const leadArticle = articles[0];
+const leadPreload = leadArticle
+  ? await getImage({
+      src: leadArticle.data.heroImage,
+      format: 'webp',
+      widths: [640, 1200],
+      width: 640,
+    })
+  : undefined;
+
+const categoryJsonLd = buildCategorySchema({
+  pageUrl,
+  heading: category.heading,
+  description: category.description,
+  items: articles.map((article) => ({
+    title: article.data.title,
+    url: `${SITE.url}/articulos/${article.id}/`,
+  })),
+});
 ---
 
-<BaseLayout title={category.label} description={category.description}>
+<BaseLayout
+  title={category.heading}
+  seoTitle={`${category.seoTitle} | ${SITE.title}`}
+  description={category.description}
+  jsonLd={categoryJsonLd}
+  preloadImage={
+    leadPreload
+      ? {
+          src: leadPreload.src,
+          srcset: leadPreload.srcSet.attribute,
+          sizes: leadSizes,
+        }
+      : undefined
+  }
+>
   <section class="category-page container">
     <div class="category-shell">
       <header class="category-header">
+        <nav class="category-breadcrumb" aria-label="Ruta de navegación">
+          <a href="/">Inicio</a>
+          <span class="meta-sep" aria-hidden="true">/</span>
+          <span>{category.label}</span>
+        </nav>
         <p class="category-count">{countLabel}</p>
-        <h1 class="category-title">{category.label}</h1>
+        <h1 class="category-title">{category.heading}</h1>
         <p class="category-description">{category.description}</p>
       </header>
 
-      <div class="category-list">
+      <ul class="category-list">
         {
-          articles.map((article) => (
-            <div class="category-item">
+          articles.map((article, index) => (
+            <li class="category-item">
               <ArticleCard
                 article={article}
+                priority={index === 0}
                 horizontal
                 hideCategory
                 headingLevel={2}
               />
-            </div>
+            </li>
           ))
         }
-      </div>
+      </ul>
+
+      <aside class="category-editorial" aria-label="Criterio de la sección">
+        <p class="category-editorial__copy">
+          Cada publicación de la sección <strong>{category.heading}</strong> es
+          editada por el <a href="/acerca/">{SITE.author}</a> con fuentes
+          primarias abiertas (documentación oficial, repositorios o reportes
+          técnicos verificables).
+        </p>
+        {
+          otherCategories.length > 0 && (
+            <ul class="category-editorial__links">
+              {otherCategories.map((other) => (
+                <li>
+                  <a href={`/categorias/${other.key}/`}>
+                    Explorar {other.heading} ({other.count})
+                  </a>
+                </li>
+              ))}
+              <li>
+                <a href="/">Volver a la portada de {SITE.title}</a>
+              </li>
+            </ul>
+          )
+        }
+      </aside>
     </div>
   </section>
 </BaseLayout>
@@ -74,6 +146,30 @@ const countLabel =
     padding-block-end: var(--space-6);
     margin-block-end: var(--space-6);
     border-block-end: 1px solid var(--hairline-strong);
+  }
+
+  .category-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+  }
+
+  .category-breadcrumb a {
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+
+  .category-breadcrumb a:hover,
+  .category-breadcrumb a:focus-visible {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .meta-sep {
+    color: var(--hairline-strong);
   }
 
   .category-count {
@@ -97,6 +193,9 @@ const countLabel =
   }
 
   .category-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
     display: grid;
   }
 
@@ -108,5 +207,37 @@ const countLabel =
   .category-item:first-child {
     padding-block-start: 0;
     border-block-start: 0;
+  }
+
+  .category-editorial {
+    margin-block-start: var(--space-7);
+    padding-block-start: var(--space-5);
+    border-block-start: 1px solid var(--hairline);
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .category-editorial__copy {
+    font-size: var(--text-sm);
+    line-height: 1.58;
+    color: var(--ink-secondary);
+    max-inline-size: 64ch;
+  }
+
+  .category-editorial__links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.35rem;
+    font-size: var(--text-sm);
+  }
+
+  .category-editorial__links a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 40px;
+    font-weight: 500;
   }
 </style>

@@ -1,20 +1,52 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
 import { SITE } from '@data/site';
+import { formatSpanishDate } from '@lib/articles';
+import { buildStaticPageSchema } from '@lib/schema';
 
-const title = 'Política de privacidad';
+const title = 'Política de privacidad y analítica';
 const description =
-  'Declaración de privacidad de TendenciasIA: sitio estático sin cookies ni cuentas de usuario, con analítica agregada.';
+  'Declaración de privacidad de TendenciasIA: sitio estático sin cookies ni cuentas de usuario y analítica agregada anónima.';
+const publishedIso = '2026-12-17T00:00:00Z';
+const updatedIso = '2026-12-19T00:00:00Z';
+
+const privacyJsonLd = buildStaticPageSchema({
+  pageUrl: `${SITE.url}/privacidad/`,
+  type: 'WebPage',
+  name: 'Política de privacidad de TendenciasIA',
+  breadcrumbName: 'Política de privacidad',
+  description,
+  datePublished: publishedIso,
+  dateModified: updatedIso,
+});
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout
+  title={title}
+  seoTitle={`${title} | ${SITE.title}`}
+  description={description}
+  jsonLd={privacyJsonLd}
+  publishedTime={publishedIso}
+  modifiedTime={updatedIso}
+>
   <section class="page-shell container">
     <div class="reading-column">
       <header class="page-header">
+        <nav class="page-breadcrumb" aria-label="Ruta de navegación">
+          <a href="/">Inicio</a>
+          <span class="meta-sep" aria-hidden="true">/</span>
+          <span>Política de privacidad</span>
+        </nav>
         <h1 class="page-title">Política de privacidad</h1>
         <p class="page-lead">
           En su versión actual, TendenciasIA no instala cookies de seguimiento,
           no solicita registro ni almacena datos personales de los lectores.
+        </p>
+        <p class="page-meta">
+          Responsable:{' '}
+          <a href="/acerca/" rel="author"><strong>{SITE.author}</strong></a> ·
+          Última revisión el{' '}
+          <time datetime={updatedIso}>{formatSpanishDate(updatedIso)}</time>
         </p>
       </header>
 
@@ -23,44 +55,66 @@ const description =
         <p>
           <code>tendenciasia.dev</code> es un sitio estático servido mediante
           Cloudflare Workers with Static Assets. No existen cuentas de usuario,
-          formularios de inicio de sesión, comentarios propios ni cookies de
-          identificación publicitaria en esta versión.
+          formularios de inicio de sesión, sistemas propios de comentarios ni
+          cookies de identificación publicitaria en esta versión. Tampoco
+          vendemos ni compartimos perfiles de navegación con intermediarios de
+          datos.
         </p>
 
         <h2>Medición agregada de visitas</h2>
         <p>
-          Para conocer qué artículos resultan útiles y medir el rendimiento de
-          carga móvil, el sitio utiliza dos herramientas de analítica sin cookies:
+          Para conocer qué artículos resultan útiles y supervisar el rendimiento
+          de carga móvil, el sitio puede utilizar herramientas de medición
+          agregada sin cookies:
         </p>
         <ul>
           <li>
             <strong>Cloudflare Web Analytics:</strong> registra métricas
-            agregadas de tráfico y tiempos de carga (Core Web Vitals) sin usar
-            cookies ni crear perfiles individuales.
+            agregadas de tráfico y tiempos de carga (Core Web Vitals) sin
+            depositar cookies ni construir identificadores persistentes entre
+            sitios.
           </li>
           <li>
             <strong>Umami Cloud (cuando está activo en producción):</strong>
-            registra visitas agregadas y parámetros de campaña
-            (<code>utm_source</code> y <code>utm_medium</code>) para saber si un
-            lector llegó desde X o TikTok, sin almacenar cookies ni datos
+            contabiliza páginas vistas agregadas y parámetros de campaña
+            (<code>utm_source</code> y <code>utm_medium</code>) para saber qué
+            temas despiertan más interés, sin guardar cookies ni datos
             personales identificables.
+          </li>
+          <li>
+            <strong>Registros técnicos del borde (CDN):</strong> Cloudflare
+            procesa de forma transitoria información estándar de red necesaria
+            para entregar archivos estáticos con seguridad TLS y mitigar tráfico
+            malicioso.
           </li>
         </ul>
 
+        <h2>Enlaces externos y fuentes primarias</h2>
+        <p>
+          Nuestros artículos enlazan directamente a sitios de terceros como
+          blogs oficiales, documentación de APIs, artículos académicos o
+          repositorios en GitHub. Al abandonar <code>tendenciasia.dev</code>,
+          cada destino externo aplica su propia política de privacidad y gestión
+          de cookies.
+        </p>
+
         <h2>Publicidad futura y consentimiento</h2>
         <p>
-          En la versión 1 no se cargan scripts de redes de anuncios ni
+          En la versión actual no se cargan scripts de redes de anuncios ni
           tecnologías de rastreo publicitario. Si en una versión futura se
-          incorporan anuncios (como Google AdSense) u otros servicios que requieran
-          cookies, se implementará previamente un gestor de consentimiento (CMP)
-          conforme al RGPD y la normativa ePrivacy antes de cargar cualquier
-          script de terceros.
+          incorporan anuncios u otros servicios que requieran cookies, se
+          implementará previamente un gestor de consentimiento (CMP) conforme al
+          RGPD y la normativa ePrivacy antes de cargar cualquier script de
+          terceros, y esta página se actualizará de forma explícita.
         </p>
 
         <h2>Responsable editorial</h2>
         <p>
           Esta publicación es operada por el {SITE.author}. Puedes consultar más
-          información sobre el proyecto en la página <a href="/acerca/">Acerca</a>.
+          información sobre nuestra metodología de verificación, fuentes
+          primarias y normas de corrección editorial en la página{' '}
+          <a href="/acerca/">Acerca de TendenciasIA</a> o explorar el archivo
+          completo desde la <a href="/">portada</a>.
         </p>
       </div>
     </div>
@@ -80,6 +134,30 @@ const description =
     border-block-end: 1px solid var(--hairline-strong);
   }
 
+  .page-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+  }
+
+  .page-breadcrumb a {
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+
+  .page-breadcrumb a:hover,
+  .page-breadcrumb a:focus-visible {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .meta-sep {
+    color: var(--hairline-strong);
+  }
+
   .page-title {
     font-size: var(--text-h1);
     line-height: 1.08;
@@ -90,5 +168,10 @@ const description =
     font-size: var(--text-lead);
     line-height: 1.48;
     color: var(--ink-secondary);
+  }
+
+  .page-meta {
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
   }
 </style>

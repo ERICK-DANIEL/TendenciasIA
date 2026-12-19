@@ -7,6 +7,9 @@ export default defineConfig({
   site: 'https://tendenciasia.dev',
   output: 'static',
   trailingSlash: 'always',
+  build: {
+    inlineStylesheets: 'never',
+  },
   integrations: [
     sitemap({
       filter: (page) => !page.endsWith('/404/'),

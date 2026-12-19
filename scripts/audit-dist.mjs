@@ -334,6 +334,7 @@ export function checkDraftIsolation({ draftSlugs, distDir }) {
   const textFilesToCheck = [
     path.join(distDir, 'index.html'),
     path.join(distDir, 'rss.xml'),
+    path.join(distDir, 'llms.txt'),
     path.join(distDir, 'buscar-index.json'),
     ...sitemapFiles,
     ...categoryHtmlFiles,
@@ -562,6 +563,7 @@ export async function auditDist({
   const requiredFiles = [
     '404.html',
     'robots.txt',
+    'llms.txt',
     'rss.xml',
     'sitemap-index.xml',
     'acerca/index.html',

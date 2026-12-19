@@ -1,5 +1,6 @@
 # Redirecciones permanentes manuales (301)
 # Añadir siempre aquí arriba, antes de las reglas paramétricas 302.
+/sitemap.xml /sitemap-index.xml 301
 
 # Atajos paramétricos para campañas sociales (302)
 /tt /?utm_source=tiktok&utm_medium=social 302

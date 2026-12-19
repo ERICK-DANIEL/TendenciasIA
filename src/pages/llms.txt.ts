@@ -1,0 +1,54 @@
+import type { APIRoute } from 'astro';
+import { SITE } from '@data/site';
+import { getActiveCategories, getPublishedArticles } from '@lib/articles';
+
+export const GET: APIRoute = async () => {
+  const [articles, categories] = await Promise.all([
+    getPublishedArticles({ includeDrafts: false }),
+    getActiveCategories({ includeDrafts: false }),
+  ]);
+
+  const lines: string[] = [
+    `# ${SITE.title}`,
+    '',
+    `> ${SITE.description}`,
+    '',
+    '## Información general',
+    '',
+    `- Sitio: ${SITE.url}/`,
+    `- Idioma: ${SITE.locale}`,
+    `- Autor editorial: ${SITE.author}`,
+    `- Acerca y criterio editorial: ${SITE.url}/acerca/`,
+    `- Política de privacidad: ${SITE.url}/privacidad/`,
+    `- Feed RSS: ${SITE.url}/rss.xml`,
+    `- Mapa del sitio: ${SITE.url}/sitemap-index.xml`,
+    '',
+  ];
+
+  if (categories.length > 0) {
+    lines.push('## Secciones activas', '');
+    for (const cat of categories) {
+      lines.push(
+        `- [${cat.heading}](${SITE.url}/categorias/${cat.key}/): ${cat.description}`,
+      );
+    }
+    lines.push('');
+  }
+
+  if (articles.length > 0) {
+    lines.push('## Artículos publicados', '');
+    for (const article of articles) {
+      const dateIso = article.data.pubDate.toISOString().slice(0, 10);
+      lines.push(
+        `- [${article.data.title}](${SITE.url}/articulos/${article.id}/) (${dateIso}): ${article.data.description}`,
+      );
+    }
+    lines.push('');
+  }
+
+  return new Response(lines.join('\n'), {
+    headers: {
+      'Content-Type': 'text/plain; charset=utf-8',
+    },
+  });
+};

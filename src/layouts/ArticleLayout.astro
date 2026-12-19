@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { getImage, Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import CiteArticle from '@components/CiteArticle.astro';
@@ -8,6 +8,7 @@ import ShareAndFollow from '@components/ShareAndFollow.astro';
 import RelatedArticles from '@components/RelatedArticles.astro';
 import { CATEGORIES, SITE } from '@data/site';
 import { formatSpanishDate } from '@lib/articles';
+import { buildArticleSchema } from '@lib/schema';
 
 export interface Props {
   article: CollectionEntry<'articulos'>;
@@ -21,6 +22,7 @@ const {
   pubDate,
   updatedDate,
   category,
+  tags,
   heroImage,
   heroImageAlt,
   heroImageCredit,
@@ -32,31 +34,29 @@ const {
 const categoryMeta = CATEGORIES[category];
 const ogImagePath = `/og/${article.id}.png`;
 const canonicalArticleUrl = new URL(`/articulos/${article.id}/`, SITE.url).href;
+const categoryAbsoluteUrl = new URL(`/categorias/${category}/`, SITE.url).href;
 const ogImageAbsoluteUrl = new URL(ogImagePath, SITE.url).href;
+const heroSizes = '(max-width: 768px) 100vw, 1200px';
 
-const blogPostingJsonLd: Record<string, unknown> = {
-  '@context': 'https://schema.org',
-  '@type': 'BlogPosting',
-  headline: title,
+const heroPreload = await getImage({
+  src: heroImage,
+  format: 'webp',
+  widths: [640, 1200],
+  width: 1200,
+});
+
+const blogPostingJsonLd = buildArticleSchema({
+  canonicalUrl: canonicalArticleUrl,
+  title,
   description,
-  inLanguage: SITE.locale,
-  datePublished: pubDate.toISOString(),
-  ...(updatedDate ? { dateModified: updatedDate.toISOString() } : {}),
-  image: ogImageAbsoluteUrl,
-  mainEntityOfPage: {
-    '@type': 'WebPage',
-    '@id': canonicalArticleUrl,
-  },
-  author: {
-    '@type': 'Organization',
-    name: SITE.author,
-  },
-  publisher: {
-    '@type': 'Organization',
-    name: SITE.title,
-    url: SITE.url,
-  },
-};
+  pubDate,
+  updatedDate,
+  categoryLabel: categoryMeta.label,
+  categoryUrl: categoryAbsoluteUrl,
+  tags,
+  ogImageUrl: ogImageAbsoluteUrl,
+  citations: sources.map((source) => source.url),
+});
 ---
 
 <BaseLayout
@@ -65,8 +65,13 @@ const blogPostingJsonLd: Record<string, unknown> = {
   ogImagePath={ogImagePath}
   ogType="article"
   jsonLd={blogPostingJsonLd}
+  preloadImage={{
+    src: heroPreload.src,
+    srcset: heroPreload.srcSet.attribute,
+    sizes: heroSizes,
+  }}
   publishedTime={pubDate.toISOString()}
-  modifiedTime={updatedDate?.toISOString()}
+  modifiedTime={(updatedDate ?? pubDate).toISOString()}
 >
   <article class="article-shell container">
     {
@@ -79,10 +84,24 @@ const blogPostingJsonLd: Record<string, unknown> = {
     }
 
     <header class="article-header reading-column">
-      <div class="article-meta">
+      <nav class="article-breadcrumb" aria-label="Ruta de navegación">
+        <a href="/">Inicio</a>
+        <span class="meta-sep" aria-hidden="true">/</span>
         <a class="article-category" href={`/categorias/${category}/`}>
           {categoryMeta.label}
         </a>
+      </nav>
+
+      <h1 class="article-title">{title}</h1>
+      <p class="article-description">{description}</p>
+
+      <div class="article-meta">
+        <span>
+          Por{' '}
+          <a class="article-author" href="/acerca/" rel="author">
+            {SITE.author}
+          </a>
+        </span>
         <span class="meta-sep" aria-hidden="true">·</span>
         <time datetime={pubDate.toISOString()}>
           {formatSpanishDate(pubDate)}
@@ -103,9 +122,6 @@ const blogPostingJsonLd: Record<string, unknown> = {
           )
         }
       </div>
-
-      <h1 class="article-title">{title}</h1>
-      <p class="article-description">{description}</p>
     </header>
 
     <figure class="article-hero">
@@ -115,7 +131,7 @@ const blogPostingJsonLd: Record<string, unknown> = {
         format="webp"
         widths={[640, 1200]}
         width={1200}
-        sizes="(max-width: 768px) 100vw, 1200px"
+        sizes={heroSizes}
         loading="eager"
         fetchpriority="high"
         class="article-hero__img"
@@ -196,6 +212,30 @@ const blogPostingJsonLd: Record<string, unknown> = {
     gap: var(--space-4);
   }
 
+  .article-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.45rem;
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+  }
+
+  .article-breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    padding-block: 0.45rem;
+    margin-block: -0.45rem;
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+
+  .article-breadcrumb a:hover,
+  .article-breadcrumb a:focus-visible {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
   .article-meta {
     display: flex;
     flex-wrap: wrap;
@@ -206,18 +246,20 @@ const blogPostingJsonLd: Record<string, unknown> = {
     font-variant-numeric: tabular-nums;
   }
 
-  .article-category {
-    display: inline-flex;
-    align-items: center;
-    padding-block: 0.55rem;
-    margin-block: -0.55rem;
+  .article-breadcrumb .article-category {
     color: var(--accent);
+    font-weight: 600;
+  }
+
+  .article-author {
+    color: var(--ink);
     font-weight: 600;
     text-decoration: none;
   }
 
-  .article-category:hover,
-  .article-category:focus-visible {
+  .article-author:hover,
+  .article-author:focus-visible {
+    color: var(--accent);
     text-decoration: underline;
   }
 

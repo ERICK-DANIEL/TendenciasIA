@@ -1,6 +1,6 @@
 ---
-title: "Rusty Teams: cliente nativo de Microsoft Teams en Rust con servidor MCP para agentes"
-description: "Analizamos danieldaeschle/rusty-teams: cliente open source de Teams escrito en Rust y GPUI, con caché SQLite e integración MCP para Claude Code y Cursor."
+title: "Rusty Teams: cliente nativo en Rust con MCP"
+description: "Cliente open source de Microsoft Teams escrito en Rust y GPUI, con caché SQLite y servidor MCP local para agentes de código."
 pubDate: 2026-12-19T00:00:00Z
 category: herramientas
 tags:
@@ -10,7 +10,7 @@ tags:
   - herramientas
   - open-source
 heroImage: ./hero.webp
-heroImageAlt: "Banner de Rusty Teams sobre fondo oscuro con icono naranja en forma de T y subtítulo A native Teams client. Written in Rust."
+heroImageAlt: "Logotipo naranja en forma de T de Rusty Teams sobre fondo oscuro con subtítulo nativo en Rust"
 heroImageCredit: "danieldaeschle/rusty-teams (GitHub)"
 heroImageCreditUrl: "https://github.com/danieldaeschle/rusty-teams"
 authorTakeaway: "Rusty Teams resuelve dos dolores reales del trabajo diario: reemplaza el cliente pesado de Teams con una app nativa en Rust y GPUI, y añade un servidor MCP local donde tus agentes de código leen chats y proponen respuestas sin enviarlas por su cuenta."
