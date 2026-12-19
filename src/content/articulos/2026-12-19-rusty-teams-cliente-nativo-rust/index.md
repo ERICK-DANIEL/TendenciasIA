@@ -23,7 +23,7 @@ sources:
     url: "https://www.gpui.rs/"
   - label: "Video de recorrido oficial de Rusty Teams en YouTube"
     url: "https://youtu.be/TbThfI_MqEI"
-draft: true
+draft: false
 ---
 
 **Rusty Teams** (`danieldaeschle/rusty-teams`) es un cliente de escritorio nativo, no oficial y de código abierto (licencia **MIT**) para Microsoft Teams escrito en **Rust**. Construido sobre **GPUI** —el framework de interfaz acelerado por GPU creado para el editor Zed—, el proyecto supera ya las **3,300 estrellas en GitHub** y corre en **Windows, Linux y macOS**.

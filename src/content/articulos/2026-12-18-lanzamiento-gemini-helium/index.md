@@ -23,7 +23,7 @@ sources:
     url: "https://ai.google.dev/gemini-api/docs/latest-model"
   - label: "Ficha del modelo Gemini Helium — Google DeepMind"
     url: "https://deepmind.google/models/model-cards/gemini-helium/"
-draft: true
+draft: false
 ---
 
 Este **18 de diciembre de 2026**, Google DeepMind anunció **Gemini Helium** (`gemini-helium`), su nuevo modelo multimodal pensado para cargas de trabajo de alto volumen, ejecución en paralelo con subagentes y tareas cotidianas complejas. Llega como sucesor directo de **Gemini Hydrogen**, manteniendo la misma tarifa base en la API pero reduciendo de forma notable la latencia y el consumo de tokens de salida.
