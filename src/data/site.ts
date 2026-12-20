@@ -8,6 +8,23 @@ function normalizeOptionalUrl(value: string | undefined): string | undefined {
   return trimmed;
 }
 
+function extractXHandle(xUrl: string | undefined): string | undefined {
+  if (!xUrl) {
+    return undefined;
+  }
+  try {
+    const parsed = new URL(xUrl);
+    const segment = parsed.pathname.split('/').filter(Boolean)[0];
+    if (!segment || !/^[a-zA-Z0-9_]{1,15}$/.test(segment)) {
+      return undefined;
+    }
+    return `@${segment}`;
+  } catch {
+    const clean = xUrl.replace(/^@/, '').trim();
+    return /^[a-zA-Z0-9_]{1,15}$/.test(clean) ? `@${clean}` : undefined;
+  }
+}
+
 export interface CategoryMeta {
   readonly label: string;
   readonly heading: string;
@@ -64,7 +81,11 @@ export const SITE = {
   timeZone: 'America/Mexico_City',
   social: {
     x: normalizeOptionalUrl(import.meta.env.PUBLIC_X_URL),
+    xHandle: extractXHandle(normalizeOptionalUrl(import.meta.env.PUBLIC_X_URL)),
     tiktok: normalizeOptionalUrl(import.meta.env.PUBLIC_TIKTOK_URL),
+    fediverseCreator: normalizeOptionalUrl(
+      import.meta.env.PUBLIC_FEDIVERSE_CREATOR,
+    ),
   },
   analytics: {
     umamiWebsiteId: normalizeOptionalUrl(import.meta.env.PUBLIC_UMAMI_WEBSITE_ID),

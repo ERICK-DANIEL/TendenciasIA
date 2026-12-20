@@ -18,11 +18,15 @@ export interface Props {
   seoTitle?: string;
   description?: string;
   ogImagePath?: string;
+  ogImageAlt?: string;
   ogType?: 'website' | 'article';
   jsonLd?: Record<string, unknown>;
   preloadImage?: PreloadImage;
   publishedTime?: string;
   modifiedTime?: string;
+  articleSection?: string;
+  articleTags?: readonly string[];
+  articleDateLabel?: string;
   noindex?: boolean;
 }
 
@@ -31,17 +35,28 @@ const {
   seoTitle,
   description = SITE.description,
   ogImagePath = '/og/default.png',
+  ogImageAlt,
   ogType = 'website',
   jsonLd,
   preloadImage,
   publishedTime,
   modifiedTime,
+  articleSection,
+  articleTags = [],
+  articleDateLabel,
   noindex = false,
 } = Astro.props;
 
 const siteBase = Astro.site ?? new URL(SITE.url);
 const canonicalUrl = new URL(Astro.url.pathname, siteBase).href;
 const ogImageUrl = new URL(ogImagePath, siteBase).href;
+const resolvedOgImageAlt =
+  ogImageAlt ??
+  (title === SITE.title
+    ? `${SITE.title}: ${SITE.description}`
+    : `${title} — ${SITE.title}`);
+const authorProfileUrl = new URL('/acerca/', siteBase).href;
+const siteDomain = siteBase.hostname;
 const rssUrl = new URL('/rss.xml', siteBase).href;
 
 const brandSuffix = ` | ${SITE.title}`;
@@ -70,6 +85,8 @@ const showUmami =
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#09754f" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#101216" media="(prefers-color-scheme: dark)" />
     {noindex && <meta name="robots" content="noindex, follow" />}
 
     <link rel="canonical" href={canonicalUrl} />
@@ -108,8 +125,16 @@ const showUmami =
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:secure_url" content={ogImageUrl} />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={resolvedOgImageAlt} />
+    {
+      ogType === 'article' && (
+        <meta property="article:author" content={authorProfileUrl} />
+      )
+    }
     {
       publishedTime && (
         <meta property="article:published_time" content={publishedTime} />
@@ -120,11 +145,52 @@ const showUmami =
         <meta property="article:modified_time" content={modifiedTime} />
       )
     }
+    {
+      ogType === 'article' && articleSection && (
+        <meta property="article:section" content={articleSection} />
+      )
+    }
+    {
+      ogType === 'article' &&
+        articleTags.map((tag) => <meta property="article:tag" content={tag} />)
+    }
 
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:domain" content={siteDomain} />
+    <meta name="twitter:url" content={canonicalUrl} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={resolvedOgImageAlt} />
+    {
+      SITE.social.xHandle && (
+        <>
+          <meta name="twitter:site" content={SITE.social.xHandle} />
+          <meta name="twitter:creator" content={SITE.social.xHandle} />
+        </>
+      )
+    }
+    {
+      ogType === 'article' && articleSection && (
+        <>
+          <meta name="twitter:label1" content="Sección" />
+          <meta name="twitter:data1" content={articleSection} />
+        </>
+      )
+    }
+    {
+      ogType === 'article' && articleDateLabel && (
+        <>
+          <meta name="twitter:label2" content="Publicado" />
+          <meta name="twitter:data2" content={articleDateLabel} />
+        </>
+      )
+    }
+    {
+      SITE.social.fediverseCreator && (
+        <meta name="fediverse:creator" content={SITE.social.fediverseCreator} />
+      )
+    }
 
     {
       resolvedJsonLd && (

@@ -5,6 +5,7 @@ interface ImportMetaEnv {
   readonly PUBLIC_UMAMI_SCRIPT_URL?: string;
   readonly PUBLIC_X_URL?: string;
   readonly PUBLIC_TIKTOK_URL?: string;
+  readonly PUBLIC_FEDIVERSE_CREATOR?: string;
 }
 
 interface ImportMeta {

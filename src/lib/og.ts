@@ -9,6 +9,7 @@ import yaml from 'yaml';
 const OG_WIDTH = 1200;
 const OG_HEIGHT = 630;
 const MAX_TITLE_CHARS = 95;
+const OG_FONT_FAMILY = '"Plus Jakarta Sans", "Plus Jakarta Sans Ext"';
 
 const require = createRequire(import.meta.url);
 
@@ -24,46 +25,29 @@ function loadOgFonts(): Font[] {
   );
   const filesDir = path.join(pkgDir, 'files');
 
-  const latin400 = fs.readFileSync(
-    path.join(filesDir, 'plus-jakarta-sans-latin-400-normal.woff'),
-  );
-  const latin700 = fs.readFileSync(
-    path.join(filesDir, 'plus-jakarta-sans-latin-700-normal.woff'),
-  );
-  const latinExt400 = fs.readFileSync(
-    path.join(filesDir, 'plus-jakarta-sans-latin-ext-400-normal.woff'),
-  );
-  const latinExt700 = fs.readFileSync(
-    path.join(filesDir, 'plus-jakarta-sans-latin-ext-700-normal.woff'),
-  );
+  const weights = [400, 500, 600, 700, 800] as const;
+  const fonts: Font[] = [];
 
-  cachedFonts = [
-    {
+  for (const weight of weights) {
+    fonts.push({
       name: 'Plus Jakarta Sans',
-      data: latin400,
-      weight: 400,
+      data: fs.readFileSync(
+        path.join(filesDir, `plus-jakarta-sans-latin-${weight}-normal.woff`),
+      ),
+      weight,
       style: 'normal',
-    },
-    {
-      name: 'Plus Jakarta Sans',
-      data: latin700,
-      weight: 700,
-      style: 'normal',
-    },
-    {
+    });
+    fonts.push({
       name: 'Plus Jakarta Sans Ext',
-      data: latinExt400,
-      weight: 400,
+      data: fs.readFileSync(
+        path.join(filesDir, `plus-jakarta-sans-latin-ext-${weight}-normal.woff`),
+      ),
+      weight,
       style: 'normal',
-    },
-    {
-      name: 'Plus Jakarta Sans Ext',
-      data: latinExt700,
-      weight: 700,
-      style: 'normal',
-    },
-  ];
+    });
+  }
 
+  cachedFonts = fonts;
   return cachedFonts;
 }
 
@@ -106,13 +90,80 @@ function truncateTitle(title: string): string {
   if (clean.length <= MAX_TITLE_CHARS) {
     return clean;
   }
-  return `${clean.slice(0, MAX_TITLE_CHARS - 1).trimEnd()}…`;
+  const sliced = clean.slice(0, MAX_TITLE_CHARS - 1);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const cut = lastSpace > MAX_TITLE_CHARS * 0.6 ? sliced.slice(0, lastSpace) : sliced;
+  return `${cut.replace(/[,:;.\-–—]+$/, '').trimEnd()}…`;
 }
 
 type SatoriVNode = {
   type: string;
   props: Record<string, unknown>;
 };
+
+function buildMonochromeBrandLockup(fontSize: number, color: string): SatoriVNode {
+  const promptHeight = Math.round(fontSize * 0.68);
+  const promptWidth = Math.round(promptHeight * (46 / 28));
+
+  return {
+    type: 'div',
+    props: {
+      style: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: `${Math.round(fontSize * 0.28)}px`,
+      },
+      children: [
+        {
+          type: 'div',
+          props: {
+            style: {
+              display: 'flex',
+              fontSize: `${fontSize}px`,
+              fontWeight: 800,
+              letterSpacing: '-0.03em',
+              color,
+              lineHeight: 1,
+            },
+            children: 'TendenciasIA',
+          },
+        },
+        {
+          type: 'svg',
+          props: {
+            width: promptWidth,
+            height: promptHeight,
+            viewBox: '0 0 46 28',
+            fill: 'none',
+            style: { marginTop: `${Math.round(fontSize * 0.08)}px` },
+            children: [
+              {
+                type: 'path',
+                props: {
+                  d: 'M4 3.5L14.5 14L4 24.5',
+                  stroke: color,
+                  strokeWidth: '5',
+                  strokeLinecap: 'square',
+                  strokeLinejoin: 'miter',
+                },
+              },
+              {
+                type: 'rect',
+                props: {
+                  x: '23',
+                  y: '21.5',
+                  width: '21',
+                  height: '5',
+                  fill: color,
+                },
+              },
+            ],
+          },
+        },
+      ],
+    },
+  };
+}
 
 async function renderVNodeToPng(tree: SatoriVNode): Promise<Buffer> {
   const svg = await satori(
@@ -131,26 +182,31 @@ async function renderVNodeToPng(tree: SatoriVNode): Promise<Buffer> {
     },
   });
 
-  const rendered = resvg.render();
-  return Buffer.from(rendered.asPng());
+  const rawPng = Buffer.from(resvg.render().asPng());
+  const optimizedPng = await sharp(rawPng)
+    .png({ compressionLevel: 9, palette: true, quality: 92 })
+    .toBuffer();
+
+  return optimizedPng.byteLength < rawPng.byteLength ? optimizedPng : rawPng;
 }
 
 export interface ArticleOgInput {
   readonly title: string;
-  readonly categoryLabel: string;
+  readonly categoryLabel?: string;
   readonly dateLabel: string;
   readonly heroImageDiskPath: string;
 }
 
 export async function renderArticleOgPng(input: ArticleOgInput): Promise<Buffer> {
-  const thumbBuffer = await sharp(input.heroImageDiskPath)
-    .resize(440, 440, { fit: 'cover', position: 'centre' })
-    .jpeg({ quality: 80, mozjpeg: true })
+  const heroBuffer = await sharp(input.heroImageDiskPath)
+    .resize(OG_WIDTH, OG_HEIGHT, { fit: 'cover', position: 'centre' })
+    .jpeg({ quality: 82, mozjpeg: true })
     .toBuffer();
 
-  const thumbDataUri = `data:image/jpeg;base64,${thumbBuffer.toString('base64')}`;
+  const heroDataUri = `data:image/jpeg;base64,${heroBuffer.toString('base64')}`;
   const displayTitle = truncateTitle(input.title);
-  const titleFontSize = displayTitle.length > 70 ? 44 : 50;
+  const titleFontSize =
+    displayTitle.length > 74 ? 42 : displayTitle.length > 54 ? 48 : 54;
 
   const tree: SatoriVNode = {
     type: 'div',
@@ -159,133 +215,158 @@ export async function renderArticleOgPng(input: ArticleOgInput): Promise<Buffer>
         width: `${OG_WIDTH}px`,
         height: `${OG_HEIGHT}px`,
         display: 'flex',
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        backgroundColor: '#0f172a',
-        color: '#f8fafc',
-        padding: '64px',
-        fontFamily: '"Plus Jakarta Sans", "Plus Jakarta Sans Ext"',
+        position: 'relative',
+        backgroundColor: '#101216',
+        fontFamily: OG_FONT_FAMILY,
       },
       children: [
         {
-          type: 'div',
+          type: 'img',
           props: {
+            src: heroDataUri,
+            width: OG_WIDTH,
+            height: OG_HEIGHT,
             style: {
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              width: '584px',
-              height: '502px',
-              paddingRight: '32px',
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: `${OG_WIDTH}px`,
+              height: `${OG_HEIGHT}px`,
+              objectFit: 'cover',
             },
-            children: [
-              {
-                type: 'div',
-                props: {
-                  style: {
-                    display: 'flex',
-                    flexDirection: 'column',
-                  },
-                  children: [
-                    {
-                      type: 'div',
-                      props: {
-                        style: {
-                          display: 'flex',
-                          alignItems: 'center',
-                          fontSize: '20px',
-                          fontWeight: 700,
-                          color: '#12b67e',
-                          letterSpacing: '0.02em',
-                          marginBottom: '24px',
-                        },
-                        children: input.categoryLabel,
-                      },
-                    },
-                    {
-                      type: 'div',
-                      props: {
-                        style: {
-                          display: 'flex',
-                          fontSize: `${titleFontSize}px`,
-                          fontWeight: 700,
-                          lineHeight: 1.14,
-                          letterSpacing: '-0.02em',
-                          color: '#f8fafc',
-                        },
-                        children: displayTitle,
-                      },
-                    },
-                  ],
-                },
-              },
-              {
-                type: 'div',
-                props: {
-                  style: {
-                    display: 'flex',
-                    flexDirection: 'column',
-                    borderTop: '1px solid #334155',
-                    paddingTop: '24px',
-                    gap: '8px',
-                  },
-                  children: [
-                    {
-                      type: 'div',
-                      props: {
-                        style: {
-                          display: 'flex',
-                          fontSize: '22px',
-                          fontWeight: 400,
-                          color: '#cbd5e1',
-                        },
-                        children: input.dateLabel,
-                      },
-                    },
-                    {
-                      type: 'div',
-                      props: {
-                        style: {
-                          display: 'flex',
-                          fontSize: '22px',
-                          fontWeight: 700,
-                          color: '#f8fafc',
-                          letterSpacing: '-0.01em',
-                        },
-                        children: 'tendenciasia.dev',
-                      },
-                    },
-                  ],
-                },
-              },
-            ],
           },
         },
         {
           type: 'div',
           props: {
             style: {
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: `${OG_WIDTH}px`,
+              height: '160px',
               display: 'flex',
-              width: '440px',
-              height: '440px',
-              borderRadius: '12px',
-              overflow: 'hidden',
-              border: '1px solid #334155',
-              backgroundColor: '#1e293b',
+              backgroundImage:
+                'linear-gradient(180deg, rgba(16,18,22,0.58) 0%, rgba(16,18,22,0) 100%)',
+            },
+          },
+        },
+        {
+          type: 'div',
+          props: {
+            style: {
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              width: `${OG_WIDTH}px`,
+              height: '400px',
+              display: 'flex',
+              backgroundImage:
+                'linear-gradient(180deg, rgba(16,18,22,0) 0%, rgba(16,18,22,0.58) 42%, rgba(16,18,22,0.92) 78%, rgba(16,18,22,0.97) 100%)',
+            },
+          },
+        },
+        {
+          type: 'div',
+          props: {
+            style: {
+              position: 'relative',
+              width: `${OG_WIDTH}px`,
+              height: `${OG_HEIGHT}px`,
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              padding: '42px 54px 44px 54px',
             },
             children: [
               {
-                type: 'img',
+                type: 'div',
                 props: {
-                  src: thumbDataUri,
-                  width: 440,
-                  height: 440,
                   style: {
-                    width: '440px',
-                    height: '440px',
-                    objectFit: 'cover',
+                    display: 'flex',
+                    alignItems: 'center',
                   },
+                  children: [
+                    {
+                      type: 'div',
+                      props: {
+                        style: {
+                          display: 'flex',
+                          backgroundColor: 'rgba(16, 18, 22, 0.88)',
+                          border: '1px solid rgba(243, 241, 235, 0.18)',
+                          borderRadius: '8px',
+                          padding: '10px 18px',
+                        },
+                        children: [buildMonochromeBrandLockup(24, '#f3f1eb')],
+                      },
+                    },
+                  ],
+                },
+              },
+              {
+                type: 'div',
+                props: {
+                  style: {
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '18px',
+                  },
+                  children: [
+                    {
+                      type: 'div',
+                      props: {
+                        style: {
+                          display: 'flex',
+                          fontSize: `${titleFontSize}px`,
+                          fontWeight: 800,
+                          lineHeight: 1.08,
+                          letterSpacing: '-0.03em',
+                          color: '#f3f1eb',
+                          maxWidth: '1040px',
+                        },
+                        children: displayTitle,
+                      },
+                    },
+                    {
+                      type: 'div',
+                      props: {
+                        style: {
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          borderTop: '1px solid rgba(243, 241, 235, 0.24)',
+                          paddingTop: '16px',
+                        },
+                        children: [
+                          {
+                            type: 'div',
+                            props: {
+                              style: {
+                                display: 'flex',
+                                fontSize: '19px',
+                                fontWeight: 500,
+                                color: '#d4d6dc',
+                              },
+                              children: input.dateLabel,
+                            },
+                          },
+                          {
+                            type: 'div',
+                            props: {
+                              style: {
+                                display: 'flex',
+                                fontSize: '19px',
+                                fontWeight: 700,
+                                color: '#f3f1eb',
+                                letterSpacing: '-0.01em',
+                              },
+                              children: 'tendenciasia.dev',
+                            },
+                          },
+                        ],
+                      },
+                    },
+                  ],
                 },
               },
             ],
@@ -308,10 +389,10 @@ export async function renderDefaultOgPng(): Promise<Buffer> {
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        backgroundColor: '#0f172a',
-        color: '#f8fafc',
-        padding: '76px 84px',
-        fontFamily: '"Plus Jakarta Sans", "Plus Jakarta Sans Ext"',
+        backgroundColor: '#101216',
+        color: '#f3f1eb',
+        padding: '48px 60px 44px 60px',
+        fontFamily: OG_FONT_FAMILY,
       },
       children: [
         {
@@ -319,12 +400,25 @@ export async function renderDefaultOgPng(): Promise<Buffer> {
           props: {
             style: {
               display: 'flex',
-              fontSize: '22px',
-              fontWeight: 700,
-              color: '#12b67e',
-              letterSpacing: '0.01em',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              borderBottom: '1px solid rgba(243, 241, 235, 0.16)',
+              paddingBottom: '20px',
             },
-            children: 'Inteligencia artificial en español',
+            children: [
+              {
+                type: 'div',
+                props: {
+                  style: {
+                    display: 'flex',
+                    fontSize: '18px',
+                    fontWeight: 600,
+                    color: '#d4d6dc',
+                  },
+                  children: 'Inteligencia artificial en español',
+                },
+              },
+            ],
           },
         },
         {
@@ -333,36 +427,23 @@ export async function renderDefaultOgPng(): Promise<Buffer> {
             style: {
               display: 'flex',
               flexDirection: 'column',
-              gap: '20px',
+              gap: '22px',
             },
             children: [
+              buildMonochromeBrandLockup(78, '#f3f1eb'),
               {
                 type: 'div',
                 props: {
                   style: {
                     display: 'flex',
-                    fontSize: '82px',
-                    fontWeight: 700,
-                    lineHeight: 1.02,
-                    letterSpacing: '-0.03em',
-                    color: '#f8fafc',
-                  },
-                  children: 'TendenciasIA',
-                },
-              },
-              {
-                type: 'div',
-                props: {
-                  style: {
-                    display: 'flex',
-                    fontSize: '30px',
+                    fontSize: '28px',
                     fontWeight: 400,
-                    lineHeight: 1.35,
-                    color: '#cbd5e1',
-                    maxWidth: '860px',
+                    lineHeight: 1.4,
+                    color: '#c8ccd5',
+                    maxWidth: '880px',
                   },
                   children:
-                    'Noticias, modelos, herramientas y análisis técnico con fuentes verificables.',
+                    'Noticias, modelos, herramientas y análisis técnico con fuentes primarias verificables.',
                 },
               },
             ],
@@ -375,18 +456,29 @@ export async function renderDefaultOgPng(): Promise<Buffer> {
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              borderTop: '1px solid #334155',
-              paddingTop: '24px',
-              fontSize: '24px',
-              fontWeight: 700,
-              color: '#f8fafc',
+              borderTop: '1px solid rgba(243, 241, 235, 0.16)',
+              paddingTop: '18px',
             },
             children: [
               {
                 type: 'div',
                 props: {
-                  style: { display: 'flex' },
-                  children: 'tendenciasia.dev',
+                  style: {
+                    display: 'flex',
+                    gap: '22px',
+                    fontSize: '18px',
+                    fontWeight: 600,
+                    color: '#f3f1eb',
+                  },
+                  children: [
+                    { type: 'div', props: { style: { display: 'flex' }, children: 'Noticias' } },
+                    { type: 'div', props: { style: { display: 'flex', color: '#58606d' }, children: '·' } },
+                    { type: 'div', props: { style: { display: 'flex' }, children: 'Modelos' } },
+                    { type: 'div', props: { style: { display: 'flex', color: '#58606d' }, children: '·' } },
+                    { type: 'div', props: { style: { display: 'flex' }, children: 'Herramientas' } },
+                    { type: 'div', props: { style: { display: 'flex', color: '#58606d' }, children: '·' } },
+                    { type: 'div', props: { style: { display: 'flex' }, children: 'Análisis' } },
+                  ],
                 },
               },
               {
@@ -394,11 +486,11 @@ export async function renderDefaultOgPng(): Promise<Buffer> {
                 props: {
                   style: {
                     display: 'flex',
-                    fontWeight: 400,
-                    color: '#94a3b8',
-                    fontSize: '20px',
+                    fontSize: '18px',
+                    fontWeight: 700,
+                    color: '#f3f1eb',
                   },
-                  children: 'Equipo TendenciasIA',
+                  children: 'tendenciasia.dev',
                 },
               },
             ],

@@ -63,6 +63,7 @@ const blogPostingJsonLd = buildArticleSchema({
   title={title}
   description={description}
   ogImagePath={ogImagePath}
+  ogImageAlt={`${title} — ${SITE.title}`}
   ogType="article"
   jsonLd={blogPostingJsonLd}
   preloadImage={{
@@ -72,6 +73,9 @@ const blogPostingJsonLd = buildArticleSchema({
   }}
   publishedTime={pubDate.toISOString()}
   modifiedTime={(updatedDate ?? pubDate).toISOString()}
+  articleSection={categoryMeta.label}
+  articleTags={tags}
+  articleDateLabel={formatSpanishDate(pubDate)}
 >
   <article class="article-shell container">
     {
