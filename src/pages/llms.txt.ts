@@ -1,11 +1,15 @@
 import type { APIRoute } from 'astro';
 import { SITE } from '@data/site';
-import { getActiveCategories, getPublishedArticles } from '@lib/articles';
+import {
+  formatIsoDate,
+  getPublishedArticles,
+  getVisibleCategories,
+} from '@lib/articles';
 
 export const GET: APIRoute = async () => {
   const [articles, categories] = await Promise.all([
     getPublishedArticles({ includeDrafts: false }),
-    getActiveCategories({ includeDrafts: false }),
+    getVisibleCategories({ includeDrafts: false }),
   ]);
 
   const lines: string[] = [
@@ -26,7 +30,7 @@ export const GET: APIRoute = async () => {
   ];
 
   if (categories.length > 0) {
-    lines.push('## Secciones activas', '');
+    lines.push('## Secciones', '');
     for (const cat of categories) {
       lines.push(
         `- [${cat.heading}](${SITE.url}/categorias/${cat.key}/): ${cat.description}`,
@@ -38,7 +42,7 @@ export const GET: APIRoute = async () => {
   if (articles.length > 0) {
     lines.push('## Artículos publicados', '');
     for (const article of articles) {
-      const dateIso = article.data.pubDate.toISOString().slice(0, 10);
+      const dateIso = formatIsoDate(article.data.pubDate);
       lines.push(
         `- [${article.data.title}](${SITE.url}/articulos/${article.id}/) (${dateIso}): ${article.data.description}`,
       );

@@ -5,22 +5,22 @@ import BaseLayout from '@layouts/BaseLayout.astro';
 import ArticleCard from '@components/ArticleCard.astro';
 import { SITE } from '@data/site';
 import {
-  getActiveCategories,
   getPublishedArticles,
+  getVisibleCategories,
   type ActiveCategory,
 } from '@lib/articles';
 import { buildCategorySchema } from '@lib/schema';
 
 export async function getStaticPaths() {
   const articles = await getPublishedArticles();
-  const activeCategories = await getActiveCategories();
+  const visibleCategories = await getVisibleCategories();
 
-  return activeCategories.map((category) => ({
+  return visibleCategories.map((category) => ({
     params: { category: category.key },
     props: {
       category,
       articles: articles.filter((a) => a.data.category === category.key),
-      otherCategories: activeCategories.filter((c) => c.key !== category.key),
+      otherCategories: visibleCategories.filter((c) => c.key !== category.key),
     },
   }));
 }
@@ -86,21 +86,37 @@ const categoryJsonLd = buildCategorySchema({
         <p class="category-description">{category.description}</p>
       </header>
 
-      <ul class="category-list">
-        {
-          articles.map((article, index) => (
-            <li class="category-item">
-              <ArticleCard
-                article={article}
-                priority={index === 0}
-                horizontal
-                hideCategory
-                headingLevel={2}
-              />
-            </li>
-          ))
-        }
-      </ul>
+      {
+        articles.length > 0 ? (
+          <ul class="category-list">
+            {articles.map((article, index) => (
+              <li class="category-item">
+                <ArticleCard
+                  article={article}
+                  priority={index === 0}
+                  horizontal
+                  hideCategory
+                  headingLevel={2}
+                />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div class="category-empty">
+            <h2 class="category-empty__title">
+              Aún no hay publicaciones en {category.heading}
+            </h2>
+            <p class="category-empty__copy">
+              Estamos preparando las primeras notas de esta sección. Mientras
+              tanto, puedes revisar lo más reciente en portada o explorar las
+              demás secciones.
+            </p>
+            <div class="category-empty__actions">
+              <a class="ts-button" href="/">Volver a la portada</a>
+            </div>
+          </div>
+        )
+      }
 
       <aside class="category-editorial" aria-label="Criterio de la sección">
         <p class="category-editorial__copy">
@@ -115,7 +131,9 @@ const categoryJsonLd = buildCategorySchema({
               {otherCategories.map((other) => (
                 <li>
                   <a href={`/categorias/${other.key}/`}>
-                    Explorar {other.heading} ({other.count})
+                    {other.count > 0
+                      ? `Explorar ${other.heading} (${other.count})`
+                      : `Explorar ${other.heading}`}
                   </a>
                 </li>
               ))}
@@ -207,6 +225,29 @@ const categoryJsonLd = buildCategorySchema({
   .category-item:first-child {
     padding-block-start: 0;
     border-block-start: 0;
+  }
+
+  .category-empty {
+    display: grid;
+    gap: var(--space-3);
+    padding-block: var(--space-4) var(--space-2);
+  }
+
+  .category-empty__title {
+    font-size: var(--text-h2);
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+  }
+
+  .category-empty__copy {
+    font-size: var(--text-base);
+    line-height: 1.58;
+    color: var(--ink-secondary);
+    max-inline-size: 58ch;
+  }
+
+  .category-empty__actions {
+    margin-block-start: var(--space-2);
   }
 
   .category-editorial {

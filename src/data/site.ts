@@ -15,6 +15,12 @@ export interface CategoryMeta {
   readonly description: string;
 }
 
+export const PINNED_CATEGORIES: readonly CategoryKey[] = [
+  'noticias',
+  'modelos',
+  'herramientas',
+];
+
 export const CATEGORIES: Record<CategoryKey, CategoryMeta> = {
   noticias: {
     label: 'Noticias',
@@ -55,6 +61,7 @@ export const SITE = {
   url: 'https://tendenciasia.dev',
   locale: 'es-MX',
   ogLocale: 'es_MX',
+  timeZone: 'America/Mexico_City',
   social: {
     x: normalizeOptionalUrl(import.meta.env.PUBLIC_X_URL),
     tiktok: normalizeOptionalUrl(import.meta.env.PUBLIC_TIKTOK_URL),

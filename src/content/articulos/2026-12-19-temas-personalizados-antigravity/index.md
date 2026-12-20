@@ -1,7 +1,7 @@
 ---
 title: "Temas personalizados en Antigravity: guía con /theme"
 description: "Cómo crear y aplicar temas propios en Google Antigravity con /theme: paletas, sintaxis Prism y fondos para Home y Chat en plugins locales."
-pubDate: 2026-12-19T00:00:00Z
+pubDate: 2026-12-19T18:36:35-06:00
 category: herramientas
 tags:
   - antigravity

@@ -1,8 +1,8 @@
 ---
 import { SITE } from '@data/site';
-import { getActiveCategories } from '@lib/articles';
+import { getVisibleCategories } from '@lib/articles';
 
-const activeCategories = await getActiveCategories();
+const navCategories = await getVisibleCategories();
 const currentPath = Astro.url.pathname;
 ---
 
@@ -109,7 +109,7 @@ const currentPath = Astro.url.pathname;
 
     <nav class="site-nav" aria-label="Navegación principal">
       {
-        activeCategories.map((cat) => {
+        navCategories.map((cat) => {
           const href = `/categorias/${cat.key}/`;
           const isCurrent = currentPath === href;
           return (
@@ -123,13 +123,6 @@ const currentPath = Astro.url.pathname;
           );
         })
       }
-      <a
-        class="site-nav__link"
-        href="/acerca/"
-        aria-current={currentPath === '/acerca/' ? 'page' : undefined}
-      >
-        Acerca
-      </a>
     </nav>
   </div>
 </header>

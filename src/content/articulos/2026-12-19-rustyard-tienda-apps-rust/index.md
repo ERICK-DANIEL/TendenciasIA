@@ -1,7 +1,7 @@
 ---
 title: "Rustyard: tienda de apps en Rust con MCP"
 description: "Tienda y gestor CLI open source con 530 apps gratuitas en Rust para Windows, macOS y Linux, escáner oxidize y servidor MCP."
-pubDate: 2026-12-19T00:00:00Z
+pubDate: 2026-12-19T18:40:23-06:00
 category: herramientas
 tags:
   - rust

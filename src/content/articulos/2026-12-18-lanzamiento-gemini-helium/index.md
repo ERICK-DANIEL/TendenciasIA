@@ -1,7 +1,7 @@
 ---
 title: "Gemini Helium: más rápido y 40% menos tokens"
 description: "Google presenta Gemini Helium (gemini-helium) con 1M de contexto, 40% menos tokens de salida y cinco niveles de razonamiento."
-pubDate: 2026-12-18T00:00:00Z
+pubDate: 2026-12-18T12:00:00-06:00
 category: modelos
 tags:
   - google

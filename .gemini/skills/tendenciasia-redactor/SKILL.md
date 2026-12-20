@@ -21,6 +21,7 @@ Antes de redactar cualquier archivo, lee directamente estos dos archivos del rep
 - Crea únicamente la carpeta del borrador en `src/content/articulos/YYYY-MM-DD-<slug-ascii>/index.md`.
 - El nombre de carpeta debe cumplir `YYYY-MM-DD-<slug-ascii>` en minúsculas ASCII `kebab-case` (sin acentos, sin `ñ` y sin espacios).
 - **No declares el campo `slug` en el frontmatter**: el sistema deriva el `slug` automáticamente del nombre de carpeta.
+- **`pubDate` con fecha y hora exacta (`-06:00`):** incluye siempre la hora exacta de creación/publicación en formato ISO 8601 con zona horaria de México (`YYYY-MM-DDTHH:MM:SS-06:00`, nunca `T00:00:00Z`), para que múltiples artículos del mismo día se ordenen estrictamente del más reciente al más antiguo y conserven su fecha local correcta.
 - Establece siempre `draft: true` en el frontmatter.
 - Referencia la imagen de portada aportada por el autor mediante ruta relativa local (`heroImage: ./hero.webp` o el nombre exacto del archivo que el autor coloque en la carpeta), redacta `heroImageAlt` para accesibilidad (no se imprime como pie de foto) y añade `heroImageCredit` (y `heroImageCreditUrl` opcional) indicando únicamente la fuente de donde se obtuvo la imagen.
 - Incluye siempre `authorTakeaway` (40–400 caracteres) como borrador para que el autor lo revise y ajuste con su postura final.
@@ -65,3 +66,7 @@ Al entregar el borrador, recuerda brevemente al autor los pasos siguientes:
 2. Revisar el texto, `authorTakeaway` y las fuentes en vista previa local con `npm run dev` (en desarrollo se muestran los borradores).
 3. Cambiar `draft: true` a `draft: false` cuando esté listo para publicar.
 4. Ejecutar `npm run verify` y, si pasa sin errores, publicar con `git push origin main`.
+
+## Siguiente paso automático: hilo de X
+
+Al terminar de crear un borrador o artículo, activa también la skill local `.gemini/skills/tendenciasia-tweets/SKILL.md` para entregar el hilo de 2 tweets listo para copiar.

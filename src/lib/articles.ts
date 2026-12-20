@@ -1,5 +1,5 @@
 import type { CollectionEntry } from 'astro:content';
-import { CATEGORIES, SITE } from '@data/site';
+import { CATEGORIES, PINNED_CATEGORIES, SITE } from '@data/site';
 import { CATEGORY_VALUES, type CategoryKey } from '@lib/content-schema';
 
 export interface ArticleLike {
@@ -28,12 +28,19 @@ const spanishDateFormatter = new Intl.DateTimeFormat(SITE.locale, {
   day: 'numeric',
   month: 'long',
   year: 'numeric',
-  timeZone: 'UTC',
+  timeZone: SITE.timeZone,
 });
 
 const spanishMonthFormatter = new Intl.DateTimeFormat(SITE.locale, {
   month: 'long',
-  timeZone: 'UTC',
+  timeZone: SITE.timeZone,
+});
+
+const localDatePartsFormatter = new Intl.DateTimeFormat('en-CA', {
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  timeZone: SITE.timeZone,
 });
 
 const IEEE_MONTHS_ES = [
@@ -50,6 +57,34 @@ const IEEE_MONTHS_ES = [
   'nov.',
   'dic.',
 ] as const;
+
+function getLocalDateParts(date: Date | string): {
+  year: number;
+  monthIndex: number;
+  day: number;
+  isoDate: string;
+} {
+  const parsed = date instanceof Date ? date : new Date(date);
+  if (Number.isNaN(parsed.getTime())) {
+    throw new Error(`Fecha inválida recibida: "${String(date)}"`);
+  }
+
+  const parts = localDatePartsFormatter.formatToParts(parsed);
+  const yearStr = parts.find((p) => p.type === 'year')?.value ?? '1970';
+  const monthStr = parts.find((p) => p.type === 'month')?.value ?? '01';
+  const dayStr = parts.find((p) => p.type === 'day')?.value ?? '01';
+
+  return {
+    year: Number(yearStr),
+    monthIndex: Number(monthStr) - 1,
+    day: Number(dayStr),
+    isoDate: `${yearStr}-${monthStr}-${dayStr}`,
+  };
+}
+
+export function formatIsoDate(date: Date | string): string {
+  return getLocalDateParts(date).isoDate;
+}
 
 export function formatSpanishDate(date: Date | string): string {
   const parsed = date instanceof Date ? date : new Date(date);
@@ -76,8 +111,7 @@ export function formatApaCitation({
   siteTitle = SITE.title,
 }: CitationInput): string {
   const parsed = pubDate instanceof Date ? pubDate : new Date(pubDate);
-  const year = parsed.getUTCFullYear();
-  const day = parsed.getUTCDate();
+  const { year, day } = getLocalDateParts(parsed);
   const month = spanishMonthFormatter.format(parsed);
   const cleanTitle = title.trim().replace(/\.$/, '');
   return `${author} (${year}, ${day} de ${month}). ${cleanTitle}. ${siteTitle}. ${url}`;
@@ -91,9 +125,8 @@ export function formatIeeeCitation({
   siteTitle = SITE.title,
 }: CitationInput): string {
   const parsed = pubDate instanceof Date ? pubDate : new Date(pubDate);
-  const year = parsed.getUTCFullYear();
-  const day = parsed.getUTCDate();
-  const month = IEEE_MONTHS_ES[parsed.getUTCMonth()] ?? 'ene.';
+  const { year, monthIndex, day } = getLocalDateParts(parsed);
+  const month = IEEE_MONTHS_ES[monthIndex] ?? 'ene.';
   const cleanTitle = title.trim().replace(/\.$/, '');
   const cleanAuthor = author.trim();
 
@@ -118,18 +151,26 @@ export function filterAndSortPublished<T extends ArticleLike>(
 export function computeActiveCategories<T extends ArticleLike>(
   entries: readonly T[],
 ): ActiveCategory[] {
+  return computeVisibleCategories(entries, []);
+}
+
+export function computeVisibleCategories<T extends ArticleLike>(
+  entries: readonly T[],
+  pinnedKeys: readonly CategoryKey[] = PINNED_CATEGORIES,
+): ActiveCategory[] {
   const counts = new Map<CategoryKey, number>();
+  const pinned = new Set<CategoryKey>(pinnedKeys);
 
   for (const entry of entries) {
     const key = entry.data.category;
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
 
-  const active: ActiveCategory[] = [];
+  const visible: ActiveCategory[] = [];
   for (const key of CATEGORY_VALUES) {
     const count = counts.get(key) ?? 0;
-    if (count > 0) {
-      active.push({
+    if (count > 0 || pinned.has(key)) {
+      visible.push({
         key,
         label: CATEGORIES[key].label,
         heading: CATEGORIES[key].heading,
@@ -140,7 +181,7 @@ export function computeActiveCategories<T extends ArticleLike>(
     }
   }
 
-  return active;
+  return visible;
 }
 
 export function getRelatedArticles<T extends ArticleLike>(
@@ -198,4 +239,12 @@ export async function getActiveCategories(options?: {
 }): Promise<ActiveCategory[]> {
   const articles = await getPublishedArticles(options);
   return computeActiveCategories(articles);
+}
+
+export async function getVisibleCategories(options?: {
+  includeDrafts?: boolean;
+  pinnedKeys?: readonly CategoryKey[];
+}): Promise<ActiveCategory[]> {
+  const articles = await getPublishedArticles(options);
+  return computeVisibleCategories(articles, options?.pinnedKeys);
 }

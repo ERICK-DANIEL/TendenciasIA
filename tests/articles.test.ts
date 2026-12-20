@@ -6,9 +6,11 @@ import {
 } from '@lib/content-schema';
 import {
   computeActiveCategories,
+  computeVisibleCategories,
   filterAndSortPublished,
   formatApaCitation,
   formatIeeeCitation,
+  formatIsoDate,
   formatSpanishDate,
   getRelatedArticles,
   type ArticleLike,
@@ -141,18 +143,19 @@ describe('extractSlugFromEntryPath', () => {
 });
 
 describe('formatSpanishDate', () => {
-  it('formatea en es-MX usando UTC sin retroceder de día en límite de medianoche', () => {
-    expect(formatSpanishDate(new Date('2026-12-17T00:00:00Z'))).toBe(
-      '17 de diciembre de 2026',
+  it('formatea en es-MX usando America/Mexico_City sin saltar al día siguiente por la noche', () => {
+    expect(formatSpanishDate(new Date('2026-12-19T18:40:23-06:00'))).toBe(
+      '19 de diciembre de 2026',
     );
-    expect(formatSpanishDate('2026-01-01T00:00:00Z')).toBe('1 de enero de 2026');
+    expect(formatSpanishDate('2026-01-01T00:00:00-06:00')).toBe('1 de enero de 2026');
+    expect(formatIsoDate('2026-12-19T23:30:00-06:00')).toBe('2026-12-19');
   });
 
-  it('genera citas APA e IEEE consistentes en UTC', () => {
+  it('genera citas APA e IEEE consistentes en America/Mexico_City', () => {
     const input = {
       slug: 'rusty-teams-cliente-nativo-rust',
       title: 'Rusty Teams: cliente nativo de Microsoft Teams en Rust',
-      pubDate: new Date('2026-12-19T00:00:00Z'),
+      pubDate: new Date('2026-12-19T18:40:23-06:00'),
       url: 'https://tendenciasia.dev/articulos/rusty-teams-cliente-nativo-rust/',
     };
 
@@ -252,10 +255,65 @@ describe('filterAndSortPublished, computeActiveCategories y getRelatedArticles',
     expect(withDrafts[0]?.id).toBe('borrador-oculto');
   });
 
+  it('ordena artículos del mismo día del más reciente al más antiguo según la hora exacta', () => {
+    const sameDay: ArticleLike[] = [
+      {
+        id: 'a-primero-en-el-dia',
+        data: {
+          title: 'Primero publicado en la tarde',
+          description: 'Descripción de prueba suficientemente larga para este artículo.',
+          pubDate: new Date('2026-12-19T15:45:09-06:00'),
+          category: 'herramientas',
+          tags: ['rust'],
+          draft: false,
+        },
+      },
+      {
+        id: 'z-segundo-en-el-dia',
+        data: {
+          title: 'Segundo publicado en la tarde',
+          description: 'Descripción de prueba suficientemente larga para este artículo.',
+          pubDate: new Date('2026-12-19T18:36:35-06:00'),
+          category: 'herramientas',
+          tags: ['temas'],
+          draft: false,
+        },
+      },
+      {
+        id: 'm-tercero-mas-reciente',
+        data: {
+          title: 'Más reciente del día',
+          description: 'Descripción de prueba suficientemente larga para este artículo.',
+          pubDate: new Date('2026-12-19T18:40:23-06:00'),
+          category: 'herramientas',
+          tags: ['rust'],
+          draft: false,
+        },
+      },
+    ];
+
+    expect(filterAndSortPublished(sameDay, false).map((e) => e.id)).toEqual([
+      'm-tercero-mas-reciente',
+      'z-segundo-en-el-dia',
+      'a-primero-en-el-dia',
+    ]);
+  });
+
   it('calcula solo categorías activas con conteo mayor a cero', () => {
     const published = filterAndSortPublished(sampleEntries, false);
     const active = computeActiveCategories(published);
     expect(active.map((c) => [c.key, c.count])).toEqual([
+      ['modelos', 3],
+      ['herramientas', 1],
+      ['analisis', 1],
+    ]);
+  });
+
+  it('incluye categorías fijas como noticias aunque aún tengan cero artículos publicados', () => {
+    const published = filterAndSortPublished(sampleEntries, false);
+    const visible = computeVisibleCategories(published);
+    expect(visible.map((c) => [c.key, c.count])).toEqual([
+      ['noticias', 0],
       ['modelos', 3],
       ['herramientas', 1],
       ['analisis', 1],

@@ -3,11 +3,11 @@ import { getImage } from 'astro:assets';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import ArticleCard from '@components/ArticleCard.astro';
 import { SITE } from '@data/site';
-import { getActiveCategories, getPublishedArticles } from '@lib/articles';
+import { getPublishedArticles, getVisibleCategories } from '@lib/articles';
 import { buildHomeSchema } from '@lib/schema';
 
 const articles = await getPublishedArticles();
-const activeCategories = await getActiveCategories();
+const visibleCategories = await getVisibleCategories();
 const [featuredArticle, ...restArticles] = articles;
 const sideArticles = restArticles.slice(0, 3);
 const gridArticles = restArticles.slice(3);
@@ -72,14 +72,14 @@ const homeJsonLd = buildHomeSchema(
               siempre con fuentes primarias verificables y sin relleno.
             </p>
 
-            {activeCategories.length > 0 && (
+            {visibleCategories.length > 0 && (
               <div class="colophon__block">
-                <p class="colophon__sub">Secciones activas</p>
+                <p class="colophon__sub">Secciones</p>
                 <ul class="colophon__links">
-                  {activeCategories.map((cat) => (
+                  {visibleCategories.map((cat) => (
                     <li>
                       <a href={`/categorias/${cat.key}/`}>
-                        {cat.heading} ({cat.count})
+                        {cat.count > 0 ? `${cat.heading} (${cat.count})` : cat.heading}
                       </a>
                     </li>
                   ))}
