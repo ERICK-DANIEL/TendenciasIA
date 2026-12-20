@@ -21,7 +21,7 @@ sources:
     url: "https://github.com/rustyardorg/rustyard"
   - label: "Lanzamientos y binarios en GitHub Releases"
     url: "https://github.com/rustyardorg/rustyard/releases"
-draft: true
+draft: false
 ---
 
 **Rustyard** ([rustyard.store](https://rustyard.store/)) es una tienda de aplicaciones y gestor CLI gratuito, nativo y de código abierto (licencia **MIT**) enfocado en software escrito en **Rust**. Disponible para **Windows, macOS y Linux** (en arquitecturas x64 y ARM64), su promesa aparece en grande nada más entrar al sitio: *«There's a Rust alternative for that»*.
