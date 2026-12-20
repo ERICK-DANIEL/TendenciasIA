@@ -69,6 +69,9 @@ const currentPath = Astro.url.pathname;
         id="buscador-header"
         class="site-search__input"
         type="search"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-haspopup="listbox"
         placeholder="Buscar artículos…"
         autocomplete="off"
         spellcheck="false"
@@ -85,12 +88,23 @@ const currentPath = Astro.url.pathname;
       >
         ×
       </button>
-      <div
-        id="resultados-busqueda"
-        class="site-search__panel"
-        data-search-results
-        hidden
-      ></div>
+      <div class="site-search__panel" data-search-panel hidden>
+        <ul
+          id="resultados-busqueda"
+          class="search-list"
+          role="listbox"
+          aria-label="Resultados de búsqueda"
+          data-search-results
+          hidden
+        ></ul>
+        <p
+          class="search-empty"
+          role="status"
+          aria-live="polite"
+          data-search-empty
+          hidden
+        ></p>
+      </div>
     </div>
 
     <nav class="site-nav" aria-label="Navegación principal">
@@ -304,11 +318,13 @@ const currentPath = Astro.url.pathname;
     z-index: 40;
   }
 
-  .site-search__panel[hidden] {
+  .site-search__panel[hidden],
+  .search-list[hidden],
+  .search-empty[hidden] {
     display: none;
   }
 
-  .site-search :global(.search-list) {
+  .search-list {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -346,7 +362,7 @@ const currentPath = Astro.url.pathname;
     color: var(--ink);
   }
 
-  .site-search :global(.search-empty) {
+  .search-empty {
     margin: 0;
     padding: 0.8rem 0.9rem;
     font-size: var(--text-sm);

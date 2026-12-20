@@ -7,6 +7,7 @@ import {
   checkArticleHtml,
   checkDistFileCount,
   checkDraftIsolation,
+  checkHtmlAccessibility,
   checkSourceImageSize,
   checkWebpOutputSize,
   computeLocalJsGzipBytes,
@@ -90,6 +91,17 @@ describe('Validadores puros de scripts/audit-dist.mjs', () => {
         'article-body-no-javascript-href',
       ]),
     );
+  });
+
+  it('detecta input type="search" con aria-expanded sin role="combobox"', () => {
+    const invalidHtml =
+      '<input id="buscador-header" type="search" aria-expanded="false" aria-controls="resultados-busqueda" />';
+    const errors = checkHtmlAccessibility(invalidHtml, 'dist/index.html');
+    expect(errors.map((e) => e.rule)).toContain('a11y-search-combobox-role');
+
+    const validHtml =
+      '<input id="buscador-header" type="search" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="resultados-busqueda" />';
+    expect(checkHtmlAccessibility(validHtml, 'dist/index.html')).toEqual([]);
   });
 
   it('calcula presupuesto JS gzip excluyendo JSON-LD y analítica externa', () => {

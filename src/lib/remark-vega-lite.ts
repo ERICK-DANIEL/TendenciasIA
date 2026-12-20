@@ -98,7 +98,11 @@ export default function remarkVegaLite() {
         {
           type: 'element',
           tagName: 'div',
-          properties: { className: ['vega-chart__canvas'] },
+          properties: {
+            className: ['vega-chart__canvas'],
+            role: 'img',
+            'aria-label': payload.alt,
+          },
           children: svgFragment.children,
         },
       ];
@@ -135,8 +139,6 @@ export default function remarkVegaLite() {
         hName: 'figure',
         hProperties: {
           className: ['vega-chart'],
-          role: 'img',
-          'aria-label': payload.alt,
         },
         hChildren,
       };

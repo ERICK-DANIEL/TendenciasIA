@@ -169,8 +169,32 @@ function hasMetaTag(html, attrName, attrValue, expectedContentRegex) {
   return null;
 }
 
+export function checkHtmlAccessibility(html, filePath) {
+  const errors = [];
+  const inputTags = html.match(/<input\b[^>]*>/gi) ?? [];
+
+  for (const tag of inputTags) {
+    const isSearchInput = /\btype\s*=\s*["']search["']/i.test(tag);
+    const hasAriaExpanded = /\baria-expanded\s*=/i.test(tag);
+    const hasComboboxRole = /\brole\s*=\s*["']combobox["']/i.test(tag);
+
+    if (isSearchInput && hasAriaExpanded && !hasComboboxRole) {
+      errors.push({
+        file: filePath,
+        rule: 'a11y-search-combobox-role',
+        detected:
+          '<input type="search"> con aria-expanded sin role="combobox" (falla aria-allowed-attr en Lighthouse)',
+      });
+    }
+  }
+
+  return errors;
+}
+
 export function checkArticleHtml({ html, slug, filePath, siteUrl = 'https://tendenciasia.dev' }) {
   const errors = [];
+
+  errors.push(...checkHtmlAccessibility(html, filePath));
 
   if (!/<html\b[^>]*\blang\s*=\s*["']es["']/i.test(html)) {
     errors.push({
@@ -558,6 +582,15 @@ export async function auditDist({
   errors.push(
     ...(await verifyOgPngFile(defaultOgPath, path.relative(rootDir, defaultOgPath))),
   );
+
+  // Verify HTML accessibility across all generated HTML pages
+  const allHtmlFiles = walkFiles(distDir).filter((f) => f.endsWith('.html'));
+  for (const htmlFile of allHtmlFiles) {
+    const html = fs.readFileSync(htmlFile, 'utf8');
+    errors.push(
+      ...checkHtmlAccessibility(html, path.relative(rootDir, htmlFile)),
+    );
+  }
 
   // 6. Required technical base files & dist file count quota
   const requiredFiles = [

@@ -2,12 +2,16 @@
   const root = document.querySelector('[data-site-search]');
   const input = root?.querySelector('[data-search-input]');
   const clearBtn = root?.querySelector('[data-search-clear]');
-  const panel = root?.querySelector('[data-search-results]');
+  const panel = root?.querySelector('[data-search-panel]');
+  const list = root?.querySelector('[data-search-results]');
+  const empty = root?.querySelector('[data-search-empty]');
 
   if (
     !(root instanceof HTMLElement) ||
     !(input instanceof HTMLInputElement) ||
-    !(panel instanceof HTMLElement)
+    !(panel instanceof HTMLElement) ||
+    !(list instanceof HTMLElement) ||
+    !(empty instanceof HTMLElement)
   ) {
     return;
   }
@@ -50,13 +54,18 @@
 
   function closePanel() {
     panel.hidden = true;
+    list.hidden = true;
+    empty.hidden = true;
     input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
     activeIndex = -1;
   }
 
-  function openPanel() {
+  function openPanel(hasResults) {
     panel.hidden = false;
-    input.setAttribute('aria-expanded', 'true');
+    list.hidden = !hasResults;
+    empty.hidden = hasResults;
+    input.setAttribute('aria-expanded', hasResults ? 'true' : 'false');
   }
 
   function updateClearButton() {
@@ -66,18 +75,27 @@
   }
 
   function updateActiveOption(links) {
+    let activeId = '';
     links.forEach((link, idx) => {
       if (idx === activeIndex) {
         link.setAttribute('aria-selected', 'true');
         link.scrollIntoView({ block: 'nearest' });
+        activeId = link.id;
       } else {
-        link.removeAttribute('aria-selected');
+        link.setAttribute('aria-selected', 'false');
       }
     });
+    if (activeId) {
+      input.setAttribute('aria-activedescendant', activeId);
+    } else {
+      input.removeAttribute('aria-activedescendant');
+    }
   }
 
   function renderResults(query, items) {
-    panel.textContent = '';
+    list.textContent = '';
+    empty.textContent = '';
+    input.removeAttribute('aria-activedescendant');
     activeIndex = -1;
 
     const terms = normalizeText(query).split(/\s+/).filter(Boolean);
@@ -111,24 +129,21 @@
     const top = scored.slice(0, 6);
 
     if (top.length === 0) {
-      const empty = document.createElement('p');
-      empty.className = 'search-empty';
       empty.textContent = `Sin resultados para «${query.trim()}».`;
-      panel.appendChild(empty);
-      openPanel();
+      openPanel(false);
       return;
     }
 
-    const list = document.createElement('ul');
-    list.className = 'search-list';
-    list.setAttribute('role', 'listbox');
-
-    for (const { item } of top) {
+    top.forEach(({ item }, idx) => {
       const li = document.createElement('li');
+      li.setAttribute('role', 'none');
+
       const link = document.createElement('a');
+      link.id = `search-option-${idx}`;
       link.className = 'search-item';
       link.href = item.url;
       link.setAttribute('role', 'option');
+      link.setAttribute('aria-selected', 'false');
 
       const meta = document.createElement('span');
       meta.className = 'search-item__meta';
@@ -142,10 +157,9 @@
       link.appendChild(title);
       li.appendChild(link);
       list.appendChild(li);
-    }
+    });
 
-    panel.appendChild(list);
-    openPanel();
+    openPanel(true);
   }
 
   input.addEventListener('focus', () => {
@@ -173,8 +187,8 @@
       return;
     }
 
-    const links = Array.from(panel.querySelectorAll('a.search-item'));
-    if (panel.hidden || links.length === 0) {
+    const links = Array.from(list.querySelectorAll('a.search-item'));
+    if (panel.hidden || list.hidden || links.length === 0) {
       return;
     }
 
