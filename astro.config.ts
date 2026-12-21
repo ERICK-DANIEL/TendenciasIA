@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import remarkVegaLite from './src/lib/remark-vega-lite.ts';
+import remarkEditorialFlow from './src/lib/remark-editorial-flow.ts';
 import rehypeWrapTables from './src/lib/rehype-wrap-tables.ts';
 
 export default defineConfig({
@@ -19,7 +20,7 @@ export default defineConfig({
     remarkRehype: {
       allowDangerousHtml: false,
     },
-    remarkPlugins: [remarkVegaLite],
+    remarkPlugins: [remarkVegaLite, remarkEditorialFlow],
     rehypePlugins: [rehypeWrapTables],
     shikiConfig: {
       themes: {
