@@ -66,7 +66,8 @@ const homeJsonLd = buildHomeSchema(
           <div class:list={['colophon', sideArticles.length > 0 && 'colophon--separated']}>
             <p class="colophon__heading">Sobre esta edición</p>
             <p class="colophon__copy">
-              Publicación independiente en español editada por el {SITE.author}.
+              Publicación independiente en español editada por{' '}
+              <a href="/acerca/#autor">{SITE.author}</a> ({SITE.authorProfile.jobTitle}).
               Cubrimos lanzamientos de modelos, herramientas prácticas para
               desarrolladores y análisis técnico de inteligencia artificial,
               siempre con fuentes primarias verificables y sin relleno.

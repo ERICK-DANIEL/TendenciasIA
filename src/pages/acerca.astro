@@ -1,14 +1,15 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
+import SocialIcon from '@components/SocialIcon.astro';
 import { SITE } from '@data/site';
 import { formatSpanishDate } from '@lib/articles';
 import { buildStaticPageSchema } from '@lib/schema';
 
-const title = 'Acerca del proyecto y criterio editorial';
+const title = 'Acerca del autor y criterio editorial';
 const description =
-  'Conoce al equipo de TendenciasIA, nuestra metodología con fuentes primarias verificables, correcciones y política editorial.';
+  'Conoce a Erick Daniel Martínez Martínez, ingeniero de software y editor de TendenciasIA, nuestra metodología con fuentes primarias verificables y contacto editorial.';
 const publishedIso = '2026-12-17T12:00:00-06:00';
-const updatedIso = '2026-12-19T12:00:00-06:00';
+const updatedIso = '2026-12-21T21:30:00-06:00';
 
 const aboutJsonLd = buildStaticPageSchema({
   pageUrl: `${SITE.url}/acerca/`,
@@ -44,27 +45,85 @@ const aboutJsonLd = buildStaticPageSchema({
           primarias abiertas.
         </p>
         <p class="page-meta">
-          Editado por <strong>{SITE.author}</strong> · Actualizado
+          Editado por <strong>{SITE.author}</strong> ({SITE.authorProfile.jobTitle}) · Actualizado
           el <time datetime={updatedIso}>{formatSpanishDate(updatedIso)}</time>
         </p>
       </header>
 
       <div class="prose">
-        <h2>Quién escribe este sitio</h2>
+        <h2 id="autor">Quién escribe este sitio</h2>
         <p>
           TendenciasIA (<code>tendenciasia.dev</code>) es una publicación
-          independiente creada y editada por el <strong>{SITE.author}</strong>.
-          Nace como un espacio de lectura reposada para profundizar en
-          lanzamientos de modelos, herramientas para desarrolladores y análisis
-          técnico que suelen perder matices en publicaciones breves de redes
-          sociales.
+          independiente creada y editada por{' '}
+          <strong>{SITE.authorProfile.name}</strong>,{' '}
+          {SITE.authorProfile.jobTitle.toLowerCase()} en {SITE.authorProfile.location}{' '}
+          (formado en la {SITE.authorProfile.affiliation}). Trabaja en desarrollo
+          web y de software con TypeScript, React, Next.js, Node.js, Python,
+          Java, bases de datos relacionales (PostgreSQL, MySQL) e
+          infraestructura en la nube (AWS, Google Cloud y Cloudflare).
         </p>
         <p>
-          El sitio prioriza el idioma español de México con terminología técnica
+          El sitio nace como un espacio de lectura reposada para profundizar en
+          lanzamientos de modelos, herramientas para desarrolladores y análisis
+          técnico que suelen perder matices en publicaciones breves de redes
+          sociales. Priorizamos el español de México con terminología técnica
           precisa: mantenemos los nombres originales de arquitecturas, APIs,
           protocolos y benchmarks cuando traducirlos dificultaría buscar la
           documentación oficial.
         </p>
+        <ul class="author-links">
+          <li>
+            <SocialIcon name="x" class="author-links__icon" />
+            <span>
+              <strong>X (Twitter) de TendenciasIA:</strong>{' '}
+              <a
+                href={SITE.social.x}
+                target="_blank"
+                rel="me noopener noreferrer"
+              >
+                {SITE.social.xHandle ?? '@tendenciasiadev'}
+                <span class="sr-only"> (abre en una pestaña nueva)</span>
+              </a>
+            </span>
+          </li>
+          <li>
+            <SocialIcon name="github" class="author-links__icon" />
+            <span>
+              <strong>GitHub:</strong>{' '}
+              <a
+                href={SITE.authorProfile.github}
+                target="_blank"
+                rel="me noopener noreferrer"
+              >
+                github.com/ERICK-DANIEL
+                <span class="sr-only"> (abre en una pestaña nueva)</span>
+              </a>
+            </span>
+          </li>
+          <li>
+            <SocialIcon name="linkedin" class="author-links__icon" />
+            <span>
+              <strong>LinkedIn:</strong>{' '}
+              <a
+                href={SITE.authorProfile.linkedin}
+                target="_blank"
+                rel="me noopener noreferrer"
+              >
+                {SITE.authorProfile.name}
+                <span class="sr-only"> (abre en una pestaña nueva)</span>
+              </a>
+            </span>
+          </li>
+          <li>
+            <SocialIcon name="mail" class="author-links__icon" />
+            <span>
+              <strong>Contacto editorial y correcciones:</strong>{' '}
+              <a href={`mailto:${SITE.authorProfile.email}`}>
+                {SITE.authorProfile.email}
+              </a>
+            </span>
+          </li>
+        </ul>
 
         <h2 id="criterio-editorial">Criterio editorial y transparencia</h2>
         <p>
@@ -201,5 +260,28 @@ const aboutJsonLd = buildStaticPageSchema({
   .page-meta {
     font-size: var(--text-sm);
     color: var(--ink-muted);
+  }
+
+  .author-links {
+    list-style: none;
+    padding-inline-start: 0;
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .author-links li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    margin-block: 0;
+    line-height: 1.5;
+  }
+
+  .author-links :global(.social-icon) {
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin-block-start: 0.25em;
+    flex: none;
+    color: var(--ink-secondary);
   }
 </style>

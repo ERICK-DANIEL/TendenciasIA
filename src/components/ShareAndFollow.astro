@@ -1,4 +1,5 @@
 ---
+import SocialIcon from '@components/SocialIcon.astro';
 import { SITE } from '@data/site';
 
 export interface Props {
@@ -47,19 +48,33 @@ const hasSocialLinks = Boolean(SITE.social.x || SITE.social.tiktok);
         <ul class="share-follow__links">
           {SITE.social.x && (
             <li>
-              <a href={SITE.social.x} target="_blank" rel="noopener noreferrer">
-                Seguir en X
+              <a
+                class="share-follow__social-link"
+                href={SITE.social.x}
+                target="_blank"
+                rel="me noopener noreferrer"
+              >
+                <SocialIcon name="x" />
+                <span>
+                  Seguir en X ({SITE.social.xHandle ?? 'Twitter'})
+                  <span class="sr-only"> (abre en una pestaña nueva)</span>
+                </span>
               </a>
             </li>
           )}
           {SITE.social.tiktok && (
             <li>
               <a
+                class="share-follow__social-link"
                 href={SITE.social.tiktok}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="me noopener noreferrer"
               >
-                Seguir en TikTok
+                <SocialIcon name="tiktok" />
+                <span>
+                  Seguir en TikTok
+                  <span class="sr-only"> (abre en una pestaña nueva)</span>
+                </span>
               </a>
             </li>
           )}
@@ -138,10 +153,19 @@ const hasSocialLinks = Boolean(SITE.social.x || SITE.social.tiktok);
   }
 
   .share-follow__links a {
+    position: relative;
     display: inline-flex;
     align-items: center;
+    gap: 0.5rem;
     min-block-size: 44px;
     font-size: var(--text-sm);
     font-weight: 500;
+    line-height: 1.25;
+  }
+
+  .share-follow__links a :global(.social-icon) {
+    inline-size: 0.95rem;
+    block-size: 0.95rem;
+    transform: translateY(-0.04em);
   }
 </style>

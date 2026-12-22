@@ -5,7 +5,7 @@ import '@styles/prose.css';
 import SiteHeader from '@components/SiteHeader.astro';
 import SiteFooter from '@components/SiteFooter.astro';
 import { SITE } from '@data/site';
-import { buildOrganizationNode, buildWebsiteNode } from '@lib/schema';
+import { buildAuthorNode, buildOrganizationNode, buildWebsiteNode } from '@lib/schema';
 
 export interface PreloadImage {
   readonly src: string;
@@ -70,7 +70,7 @@ const pageTitle =
 
 const resolvedJsonLd = jsonLd ?? {
   '@context': 'https://schema.org',
-  '@graph': [buildOrganizationNode(), buildWebsiteNode()],
+  '@graph': [buildOrganizationNode(), buildAuthorNode(), buildWebsiteNode()],
 };
 
 const showUmami =

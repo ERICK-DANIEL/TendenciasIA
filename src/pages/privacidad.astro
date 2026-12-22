@@ -8,7 +8,7 @@ const title = 'Política de privacidad y analítica';
 const description =
   'Declaración de privacidad de TendenciasIA: sitio estático sin cookies ni cuentas de usuario y analítica agregada anónima.';
 const publishedIso = '2026-12-17T12:00:00-06:00';
-const updatedIso = '2026-12-19T12:00:00-06:00';
+const updatedIso = '2026-12-21T21:30:00-06:00';
 
 const privacyJsonLd = buildStaticPageSchema({
   pageUrl: `${SITE.url}/privacidad/`,
@@ -44,7 +44,7 @@ const privacyJsonLd = buildStaticPageSchema({
         </p>
         <p class="page-meta">
           Responsable:{' '}
-          <a href="/acerca/" rel="author"><strong>{SITE.author}</strong></a> ·
+          <a href="/acerca/#autor" rel="author"><strong>{SITE.author}</strong></a> ·
           Última revisión el{' '}
           <time datetime={updatedIso}>{formatSpanishDate(updatedIso)}</time>
         </p>
@@ -110,9 +110,13 @@ const privacyJsonLd = buildStaticPageSchema({
 
         <h2>Responsable editorial</h2>
         <p>
-          Esta publicación es operada por el {SITE.author}. Puedes consultar más
-          información sobre nuestra metodología de verificación, fuentes
-          primarias y normas de corrección editorial en la página{' '}
+          Esta publicación es operada por{' '}
+          <a href="/acerca/#autor" rel="author">{SITE.author}</a>. Para consultas
+          sobre privacidad o correcciones editoriales puedes escribir a{' '}
+          <a href={`mailto:${SITE.authorProfile.email}`}>
+            {SITE.authorProfile.email}
+          </a>
+          , revisar nuestra metodología en{' '}
           <a href="/acerca/">Acerca de TendenciasIA</a> o explorar el archivo
           completo desde la <a href="/">portada</a>.
         </p>

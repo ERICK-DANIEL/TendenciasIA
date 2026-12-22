@@ -69,20 +69,48 @@ export const CATEGORIES: Record<CategoryKey, CategoryMeta> = {
   },
 };
 
+const DEFAULT_X_URL = 'https://x.com/tendenciasiadev';
+const resolvedXUrl =
+  normalizeOptionalUrl(import.meta.env.PUBLIC_X_URL) ?? DEFAULT_X_URL;
+
 export const SITE = {
   title: 'TendenciasIA',
   homeTitle: 'TendenciasIA: noticias, modelos y análisis de IA',
   description:
     'Publicación independiente en español sobre noticias, modelos, herramientas y análisis técnico de inteligencia artificial.',
-  author: 'Equipo TendenciasIA',
+  author: 'Erick Daniel Martínez Martínez',
+  authorProfile: {
+    name: 'Erick Daniel Martínez Martínez',
+    jobTitle: 'Ingeniero de software',
+    affiliation: 'Universidad Veracruzana',
+    location: 'México',
+    email: 'erickdanielmartinezmartinez123@gmail.com',
+    bio: 'Ingeniero de software en México (Universidad Veracruzana) con experiencia en TypeScript, React, Next.js, Node.js, Python, Java y nube (AWS, Google Cloud y Cloudflare). Creador y editor de TendenciasIA.',
+    github: 'https://github.com/ERICK-DANIEL',
+    linkedin:
+      'https://www.linkedin.com/in/erick-daniel-mart%C3%ADnez-mart%C3%ADnez-645026306/',
+    knowsAbout: [
+      'Inteligencia artificial',
+      'Ingeniería de software',
+      'Modelos de lenguaje (LLM)',
+      'Herramientas para desarrolladores',
+      'TypeScript',
+      'Python',
+    ],
+  },
   url: 'https://tendenciasia.dev',
   locale: 'es-MX',
   ogLocale: 'es_MX',
   timeZone: 'America/Mexico_City',
   social: {
-    x: normalizeOptionalUrl(import.meta.env.PUBLIC_X_URL),
-    xHandle: extractXHandle(normalizeOptionalUrl(import.meta.env.PUBLIC_X_URL)),
+    x: resolvedXUrl,
+    xHandle: extractXHandle(resolvedXUrl),
     tiktok: normalizeOptionalUrl(import.meta.env.PUBLIC_TIKTOK_URL),
+    github: 'https://github.com/ERICK-DANIEL',
+    repo: 'https://github.com/ERICK-DANIEL/TendenciasIA',
+    linkedin:
+      'https://www.linkedin.com/in/erick-daniel-mart%C3%ADnez-mart%C3%ADnez-645026306/',
+    email: 'erickdanielmartinezmartinez123@gmail.com',
     fediverseCreator: normalizeOptionalUrl(
       import.meta.env.PUBLIC_FEDIVERSE_CREATOR,
     ),

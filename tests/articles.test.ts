@@ -15,6 +15,12 @@ import {
   getRelatedArticles,
   type ArticleLike,
 } from '@lib/articles';
+import {
+  AUTHOR_ID,
+  ORG_ID,
+  buildAuthorNode,
+  buildOrganizationNode,
+} from '@lib/schema';
 
 const schema = createBaseContentSchema(z.string().min(1));
 
@@ -161,12 +167,37 @@ describe('formatSpanishDate', () => {
 
     const apa = formatApaCitation(input);
     expect(apa).toBe(
-      'Equipo TendenciasIA (2026, 19 de diciembre). Rusty Teams: cliente nativo de Microsoft Teams en Rust. TendenciasIA. https://tendenciasia.dev/articulos/rusty-teams-cliente-nativo-rust/',
+      'Erick Daniel Martínez Martínez (2026, 19 de diciembre). Rusty Teams: cliente nativo de Microsoft Teams en Rust. TendenciasIA. https://tendenciasia.dev/articulos/rusty-teams-cliente-nativo-rust/',
     );
 
     const ieee = formatIeeeCitation(input);
     expect(ieee).toBe(
-      'Equipo TendenciasIA, "Rusty Teams: cliente nativo de Microsoft Teams en Rust," TendenciasIA, 19 dic. 2026. [En línea]. Disponible en: https://tendenciasia.dev/articulos/rusty-teams-cliente-nativo-rust/',
+      'Erick Daniel Martínez Martínez, "Rusty Teams: cliente nativo de Microsoft Teams en Rust," TendenciasIA, 19 dic. 2026. [En línea]. Disponible en: https://tendenciasia.dev/articulos/rusty-teams-cliente-nativo-rust/',
+    );
+  });
+
+  it('declara autoría humana (Person) y perfiles públicos (sameAs) en JSON-LD', () => {
+    const author = buildAuthorNode();
+    expect(author['@type']).toBe('Person');
+    expect(author['@id']).toBe(AUTHOR_ID);
+    expect(author.name).toBe('Erick Daniel Martínez Martínez');
+    expect(author.jobTitle).toBe('Ingeniero de software');
+    expect(author.sameAs).toEqual(
+      expect.arrayContaining([
+        'https://github.com/ERICK-DANIEL',
+        'https://www.linkedin.com/in/erick-daniel-mart%C3%ADnez-mart%C3%ADnez-645026306/',
+        'https://x.com/tendenciasiadev',
+      ]),
+    );
+
+    const org = buildOrganizationNode();
+    expect(org['@id']).toBe(ORG_ID);
+    expect(org.founder).toEqual({ '@id': AUTHOR_ID });
+    expect(org.sameAs).toEqual(
+      expect.arrayContaining([
+        'https://x.com/tendenciasiadev',
+        'https://github.com/ERICK-DANIEL/TendenciasIA',
+      ]),
     );
   });
 });

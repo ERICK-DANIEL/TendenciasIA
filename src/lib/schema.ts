@@ -1,7 +1,7 @@
 import { SITE } from '@data/site';
 
 export const ORG_ID = `${SITE.url}/#organization`;
-export const AUTHOR_ID = `${SITE.url}/#editorial-team`;
+export const AUTHOR_ID = `${SITE.url}/#author`;
 export const WEBSITE_ID = `${SITE.url}/#website`;
 export const LOGO_ID = `${SITE.url}/#logo`;
 
@@ -10,20 +10,36 @@ export interface BreadcrumbItem {
   readonly url: string;
 }
 
-function getSocialProfiles(): string[] {
-  return [SITE.social.x, SITE.social.tiktok].filter(
+function getOrganizationProfiles(): string[] {
+  return [SITE.social.x, SITE.social.repo, SITE.social.tiktok].filter(
     (value): value is string => Boolean(value),
   );
 }
 
+function getAuthorProfiles(): string[] {
+  return [
+    SITE.authorProfile.github,
+    SITE.authorProfile.linkedin,
+    SITE.social.x,
+  ].filter((value): value is string => Boolean(value));
+}
+
 export function buildOrganizationNode(): Record<string, unknown> {
-  const sameAs = getSocialProfiles();
+  const sameAs = getOrganizationProfiles();
 
   return {
     '@type': 'Organization',
     '@id': ORG_ID,
     name: SITE.title,
     url: `${SITE.url}/`,
+    email: SITE.authorProfile.email,
+    founder: { '@id': AUTHOR_ID },
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'editorial',
+      email: SITE.authorProfile.email,
+      availableLanguage: ['es'],
+    },
     logo: {
       '@type': 'ImageObject',
       '@id': LOGO_ID,
@@ -37,12 +53,23 @@ export function buildOrganizationNode(): Record<string, unknown> {
 }
 
 export function buildAuthorNode(): Record<string, unknown> {
+  const sameAs = getAuthorProfiles();
+
   return {
-    '@type': 'Organization',
+    '@type': 'Person',
     '@id': AUTHOR_ID,
-    name: SITE.author,
-    url: `${SITE.url}/acerca/`,
-    parentOrganization: { '@id': ORG_ID },
+    name: SITE.authorProfile.name,
+    jobTitle: SITE.authorProfile.jobTitle,
+    description: SITE.authorProfile.bio,
+    url: `${SITE.url}/acerca/#autor`,
+    email: `mailto:${SITE.authorProfile.email}`,
+    alumniOf: {
+      '@type': 'CollegeOrUniversity',
+      name: SITE.authorProfile.affiliation,
+    },
+    worksFor: { '@id': ORG_ID },
+    knowsAbout: [...SITE.authorProfile.knowsAbout],
+    ...(sameAs.length > 0 ? { sameAs } : {}),
   };
 }
 
@@ -91,6 +118,7 @@ export function buildHomeSchema(
     '@context': 'https://schema.org',
     '@graph': [
       buildOrganizationNode(),
+      buildAuthorNode(),
       buildWebsiteNode(),
       {
         '@type': 'CollectionPage',
@@ -125,6 +153,7 @@ export function buildCategorySchema(options: {
     '@context': 'https://schema.org',
     '@graph': [
       buildOrganizationNode(),
+      buildAuthorNode(),
       buildWebsiteNode(),
       buildBreadcrumbNode(options.pageUrl, [
         { name: 'Inicio', url: `${SITE.url}/` },
