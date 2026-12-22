@@ -2,6 +2,7 @@
 import { getImage, Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import BaseLayout from '@layouts/BaseLayout.astro';
+import AuthorTakeaway from '@components/AuthorTakeaway.astro';
 import CiteArticle from '@components/CiteArticle.astro';
 import SourceList from '@components/SourceList.astro';
 import ShareAndFollow from '@components/ShareAndFollow.astro';
@@ -27,6 +28,7 @@ const {
   heroImageAlt,
   heroImageCredit,
   heroImageCreditUrl,
+  authorTakeaway,
   sources,
   draft,
 } = article.data;
@@ -35,7 +37,6 @@ const categoryMeta = CATEGORIES[category];
 const ogImagePath = `/og/${article.id}.png`;
 const canonicalArticleUrl = new URL(`/articulos/${article.id}/`, SITE.url).href;
 const categoryAbsoluteUrl = new URL(`/categorias/${category}/`, SITE.url).href;
-const ogImageAbsoluteUrl = new URL(ogImagePath, SITE.url).href;
 const heroSizes = '(max-width: 768px) 100vw, 1200px';
 
 const heroPreload = await getImage({
@@ -44,6 +45,16 @@ const heroPreload = await getImage({
   widths: [640, 1200],
   width: 1200,
 });
+
+const heroImageAbsoluteUrl = new URL(heroPreload.src, SITE.url).href;
+const heroImageWidth =
+  typeof heroPreload.attributes.width === 'number'
+    ? heroPreload.attributes.width
+    : heroImage.width;
+const heroImageHeight =
+  typeof heroPreload.attributes.height === 'number'
+    ? heroPreload.attributes.height
+    : heroImage.height;
 
 const blogPostingJsonLd = buildArticleSchema({
   canonicalUrl: canonicalArticleUrl,
@@ -54,7 +65,9 @@ const blogPostingJsonLd = buildArticleSchema({
   categoryLabel: categoryMeta.label,
   categoryUrl: categoryAbsoluteUrl,
   tags,
-  ogImageUrl: ogImageAbsoluteUrl,
+  imageUrl: heroImageAbsoluteUrl,
+  imageWidth: heroImageWidth,
+  imageHeight: heroImageHeight,
   citations: sources.map((source) => source.url),
 });
 ---
@@ -175,6 +188,8 @@ const blogPostingJsonLd = buildArticleSchema({
       />
 
       <SourceList sources={sources} />
+
+      <AuthorTakeaway takeaway={authorTakeaway} />
     </div>
 
     <RelatedArticles articles={relatedArticles} />

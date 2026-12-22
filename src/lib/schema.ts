@@ -43,9 +43,9 @@ export function buildOrganizationNode(): Record<string, unknown> {
     logo: {
       '@type': 'ImageObject',
       '@id': LOGO_ID,
-      url: `${SITE.url}/og/default.png`,
-      width: 1200,
-      height: 630,
+      url: `${SITE.url}/apple-touch-icon.png`,
+      width: 180,
+      height: 180,
     },
     publishingPrinciples: `${SITE.url}/acerca/#criterio-editorial`,
     ...(sameAs.length > 0 ? { sameAs } : {}),
@@ -82,14 +82,6 @@ export function buildWebsiteNode(): Record<string, unknown> {
     url: `${SITE.url}/`,
     inLanguage: SITE.locale,
     publisher: { '@id': ORG_ID },
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: `${SITE.url}/?q={search_term_string}`,
-      },
-      'query-input': 'required name=search_term_string',
-    },
   };
 }
 
@@ -192,7 +184,9 @@ export function buildArticleSchema(options: {
   categoryLabel: string;
   categoryUrl: string;
   tags: readonly string[];
-  ogImageUrl: string;
+  imageUrl: string;
+  imageWidth: number;
+  imageHeight: number;
   citations: readonly string[];
 }): Record<string, unknown> {
   const publishedIso = options.pubDate.toISOString();
@@ -221,9 +215,9 @@ export function buildArticleSchema(options: {
         keywords: options.tags.join(', '),
         image: {
           '@type': 'ImageObject',
-          url: options.ogImageUrl,
-          width: 1200,
-          height: 630,
+          url: options.imageUrl,
+          width: options.imageWidth,
+          height: options.imageHeight,
         },
         mainEntityOfPage: {
           '@type': 'WebPage',

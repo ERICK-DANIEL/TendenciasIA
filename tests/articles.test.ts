@@ -18,8 +18,10 @@ import {
 import {
   AUTHOR_ID,
   ORG_ID,
+  buildArticleSchema,
   buildAuthorNode,
   buildOrganizationNode,
+  buildWebsiteNode,
 } from '@lib/schema';
 
 const schema = createBaseContentSchema(z.string().min(1));
@@ -193,12 +195,48 @@ describe('formatSpanishDate', () => {
     const org = buildOrganizationNode();
     expect(org['@id']).toBe(ORG_ID);
     expect(org.founder).toEqual({ '@id': AUTHOR_ID });
+    expect(org.logo).toEqual(
+      expect.objectContaining({
+        url: 'https://tendenciasia.dev/apple-touch-icon.png',
+        width: 180,
+        height: 180,
+      }),
+    );
     expect(org.sameAs).toEqual(
       expect.arrayContaining([
         'https://x.com/tendenciasiadev',
         'https://github.com/ERICK-DANIEL/TendenciasIA',
       ]),
     );
+
+    const website = buildWebsiteNode();
+    expect(website).not.toHaveProperty('potentialAction');
+  });
+
+  it('usa la imagen editorial limpia y sus dimensiones en BlogPosting JSON-LD', () => {
+    const schemaGraph = buildArticleSchema({
+      canonicalUrl: 'https://tendenciasia.dev/articulos/demo/',
+      title: 'Artículo de prueba',
+      description: 'Descripción editorial verificada.',
+      pubDate: new Date('2026-12-22T12:00:00-06:00'),
+      categoryLabel: 'Herramientas',
+      categoryUrl: 'https://tendenciasia.dev/categorias/herramientas/',
+      tags: ['ia', 'herramientas'],
+      imageUrl: 'https://tendenciasia.dev/_astro/hero.abc123.webp',
+      imageWidth: 1200,
+      imageHeight: 675,
+      citations: ['https://example.com/fuente'],
+    });
+
+    const graph = schemaGraph['@graph'] as Record<string, unknown>[];
+    const posting = graph.find((node) => node['@type'] === 'BlogPosting');
+    expect(posting?.image).toEqual({
+      '@type': 'ImageObject',
+      url: 'https://tendenciasia.dev/_astro/hero.abc123.webp',
+      width: 1200,
+      height: 675,
+    });
+    expect(posting?.citation).toEqual(['https://example.com/fuente']);
   });
 });
 
