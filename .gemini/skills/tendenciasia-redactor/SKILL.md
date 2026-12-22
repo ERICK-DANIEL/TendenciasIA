@@ -38,6 +38,11 @@ Para mantener **100/100/100/100** en PageSpeed Insights / Lighthouse (Rendimient
 - **Encabezados (`##` y `###`):** concisos y claros (**10–70 caracteres**), sin saltar niveles (`##` → `###`) y **nunca uses `#` (`<h1>`)** dentro del Markdown porque el título del frontmatter ya genera el único `<h1>` de la página.
 - **Extensión, DOM compacto y estructura para buscadores e IA:** escribe al menos **350 palabras** (objetivo 500–1,200 palabras) con párrafos directos y al menos una lista (`-` / `1.`) o tabla comparativa bien estructurada (máximo **3–4 columnas** e idealmente **<= 12 filas**; el compilador añade automáticamente `scope` y `<caption>` accesible a las tablas). Evita listas profundamente anidadas o tablas enormes que inflen el tamaño y profundidad del DOM en móvil.
 - **Enlaces rastreables, HTTPS y texto descriptivo:** usa `https://` siempre que el destino lo soporte, nunca dejes enlaces vacíos ni URLs desnudas como ancla, y nunca uses textos genéricos como `"aquí"`, `"clic aquí"`, `"leer más"`, `"ver"` o `"enlace"`; describe el recurso enlazado.
+- **Enlazado interno selectivo (solo cuando aporte contexto real):** antes de redactar, revisa los títulos y slugs de los artículos **ya publicados (`draft: false`)** en `src/content/articulos/`.
+  - **No metas enlaces internos por costumbre en todos los artículos.** Si ningún artículo previo tiene relación temática directa (antecedente del mismo tema, misma familia de modelos/empresa, vulnerabilidad relacionada o comparativa relevante), **no pongas ninguno**; la plantilla ya muestra tarjetas de artículos relacionados al final.
+  - Cuando sí aporte valor real al lector, añade solo **1 o 2 enlaces internos** en todo el texto (máximo 2, nunca más de 1 por párrafo y sin bloques artificiales de *"Lee también:"*).
+  - Intégralos de forma natural dentro de la oración usando rutas relativas con barra final (`/articulos/<slug>/`) y texto ancla descriptivo.
+  - **Nunca** enlaces a borradores (`draft: true`) ni modifiques artículos ya publicados para apuntar al borrador nuevo (rompería el aislamiento de borradores en `audit-dist` hasta que pase a `draft: false`).
 - **Fuentes primarias y actualizaciones:** prioriza documentación oficial, anuncios primarios, artículos científicos (`arxiv.org`, `.edu`, `.gov`) o repositorios originales en `sources[]`. Cuando edites un artículo ya publicado, añade o actualiza `updatedDate`.
 
 ## Reglas de formato, variedad estructural y gráficos
@@ -78,7 +83,7 @@ Al entregar el borrador, recuerda brevemente al autor los pasos siguientes:
 
 1. Copiar las imágenes locales (por ejemplo `hero.webp`) dentro de `src/content/articulos/YYYY-MM-DD-<slug-ascii>/`.
 2. Revisar el texto, `authorTakeaway` y las fuentes en vista previa local con `npm run dev` (en desarrollo se muestran los borradores).
-3. Cambiar `draft: true` a `draft: false` cuando esté listo para publicar.
+3. Cambiar `draft: true` a `draft: false` cuando esté listo para publicar (si hay 1 o 2 artículos previos muy relacionados, ese es el momento opcional para añadir un enlace de vuelta hacia el nuevo artículo).
 4. Ejecutar `npm run verify` y, si pasa sin errores, publicar con `git push origin main`.
 
 ## Siguiente paso automático: hilo de X
