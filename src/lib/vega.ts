@@ -109,6 +109,14 @@ const blockedLoader = {
   },
 };
 
+export function isFixedLightBackground(spec: Record<string, unknown>): boolean {
+  if (typeof spec.background !== 'string') {
+    return false;
+  }
+  const normalized = spec.background.trim().toLowerCase();
+  return normalized === '#fff' || normalized === '#ffffff' || normalized === 'white';
+}
+
 export async function compileVegaLiteToSvg(rawSpec: unknown): Promise<string> {
   if (!isPlainObject(rawSpec)) {
     throw new Error('La especificación Vega-Lite debe ser un objeto JSON válido.');
@@ -138,8 +146,10 @@ export async function compileVegaLiteToSvg(rawSpec: unknown): Promise<string> {
     }
   }
 
+  const fixedLight = isFixedLightBackground(normalizedSpec);
+
   if (!('background' in normalizedSpec)) {
-    normalizedSpec.background = '#ffffff';
+    normalizedSpec.background = 'transparent';
   }
 
   const existingConfig = isPlainObject(normalizedSpec.config)
@@ -159,6 +169,12 @@ export async function compileVegaLiteToSvg(rawSpec: unknown): Promise<string> {
     ? existingConfig.legend
     : {};
 
+  const defaultInk = fixedLight ? '#0f172a' : 'var(--chart-ink)';
+  const defaultLabel = fixedLight ? '#1e293b' : 'var(--chart-ink)';
+  const defaultSubtitle = fixedLight ? '#475569' : 'var(--chart-ink-muted)';
+  const defaultAxis = fixedLight ? '#94a3b8' : 'var(--chart-axis)';
+  const defaultGrid = fixedLight ? '#e2e8f0' : 'var(--chart-grid)';
+
   normalizedSpec.config = {
     ...existingConfig,
     font:
@@ -166,11 +182,11 @@ export async function compileVegaLiteToSvg(rawSpec: unknown): Promise<string> {
         ? existingConfig.font
         : 'Instrument Sans, system-ui, -apple-system, sans-serif',
     axis: {
-      labelColor: '#1e293b',
-      titleColor: '#0f172a',
-      gridColor: '#e2e8f0',
-      domainColor: '#94a3b8',
-      tickColor: '#94a3b8',
+      labelColor: defaultLabel,
+      titleColor: defaultInk,
+      gridColor: defaultGrid,
+      domainColor: defaultAxis,
+      tickColor: defaultAxis,
       labelFontSize: 13,
       titleFontSize: 14,
       labelLimit: 0,
@@ -180,14 +196,15 @@ export async function compileVegaLiteToSvg(rawSpec: unknown): Promise<string> {
     legend: {
       orient: 'top',
       direction: 'horizontal',
-      titleColor: '#0f172a',
-      labelColor: '#1e293b',
+      titleColor: defaultInk,
+      labelColor: defaultLabel,
       labelFontSize: 13,
       titleFontSize: 13,
       ...existingLegend,
     },
     title: {
-      color: '#0f172a',
+      color: defaultInk,
+      subtitleColor: defaultSubtitle,
       fontSize: 16,
       fontWeight: 700,
       anchor: 'start',

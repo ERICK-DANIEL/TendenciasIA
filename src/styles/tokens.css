@@ -50,6 +50,28 @@
   --focus-ring: #111317;
   --focus-halo: #ffffff;
 
+  /* Adaptive Vega-Lite chart palette (light) */
+  --chart-surface: #ffffff;
+  --chart-ink: #0f172a;
+  --chart-ink-muted: #475569;
+  --chart-axis: #0f172a;
+  --chart-grid: #e2e8f0;
+  --chart-accent-1: #1a5fd6;
+  --chart-accent-1-stroke: #1e3a8a;
+  --chart-accent-1-soft: #dbeafe;
+  --chart-accent-2: #0369a1;
+  --chart-accent-2-fill: #3b82f6;
+  --chart-accent-2-stroke: #1d4ed8;
+  --chart-accent-2-soft: #eff6ff;
+  --chart-neutral-1: #475569;
+  --chart-neutral-1-fill: #64748b;
+  --chart-neutral-1-stroke: #334155;
+  --chart-neutral-1-soft: #e2e8f0;
+  --chart-neutral-2: #64748b;
+  --chart-neutral-2-fill: #7c8b9e;
+  --chart-neutral-2-stroke: #475569;
+  --chart-neutral-2-soft: #f1f5f9;
+
   /* Liquid Glass optical tokens (light) */
   --glass-bg: linear-gradient(
     135deg,
@@ -148,6 +170,28 @@
     --hairline-strong: rgba(243, 241, 235, 0.26);
     --focus-ring: #f3f1eb;
     --focus-halo: #101216;
+
+    /* Adaptive Vega-Lite chart palette (dark, OpenAI-inspired high contrast) */
+    --chart-surface: #12151b;
+    --chart-ink: #f3f1eb;
+    --chart-ink-muted: #9ca3af;
+    --chart-axis: #e5e7eb;
+    --chart-grid: rgba(243, 241, 235, 0.14);
+    --chart-accent-1: #63a8f8;
+    --chart-accent-1-stroke: #bfdbfe;
+    --chart-accent-1-soft: rgba(99, 168, 248, 0.22);
+    --chart-accent-2: #a4cdfb;
+    --chart-accent-2-fill: #93c5fd;
+    --chart-accent-2-stroke: #dbeafe;
+    --chart-accent-2-soft: rgba(164, 205, 251, 0.18);
+    --chart-neutral-1: #a1a8b5;
+    --chart-neutral-1-fill: #5d6470;
+    --chart-neutral-1-stroke: #d1d5db;
+    --chart-neutral-1-soft: rgba(161, 168, 181, 0.16);
+    --chart-neutral-2: #8f97a6;
+    --chart-neutral-2-fill: #858d9c;
+    --chart-neutral-2-stroke: #e5e7eb;
+    --chart-neutral-2-soft: rgba(133, 141, 156, 0.15);
 
     /* Liquid Glass optical tokens (dark) */
     --glass-bg: linear-gradient(

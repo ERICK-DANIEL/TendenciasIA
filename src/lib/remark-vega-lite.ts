@@ -1,6 +1,6 @@
 import { visit } from 'unist-util-visit';
 import { fromHtml } from 'hast-util-from-html';
-import { compileVegaLiteToSvg } from './vega.ts';
+import { compileVegaLiteToSvg, isFixedLightBackground } from './vega.ts';
 
 interface CodeNode {
   type: string;
@@ -132,13 +132,18 @@ export default function remarkVegaLite() {
         });
       }
 
+      const figureClasses = ['vega-chart'];
+      if (isFixedLightBackground(payload.spec)) {
+        figureClasses.push('vega-chart--light');
+      }
+
       node.type = 'vegaChart';
       delete node.lang;
       delete node.value;
       node.data = {
         hName: 'figure',
         hProperties: {
-          className: ['vega-chart'],
+          className: figureClasses,
         },
         hChildren,
       };

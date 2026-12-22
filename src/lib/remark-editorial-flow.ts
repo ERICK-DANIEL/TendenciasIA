@@ -19,8 +19,12 @@ interface FlowStep {
   readonly highlight?: boolean;
 }
 
+const FLOW_VARIANTS = ['cards', 'pipeline', 'timeline', 'split', 'metrics'] as const;
+type FlowVariant = (typeof FLOW_VARIANTS)[number];
+
 interface FlowPayload {
   readonly label?: string;
+  readonly variant: FlowVariant;
   readonly steps: readonly FlowStep[];
 }
 
@@ -75,11 +79,25 @@ function validateFlowPayload(raw: unknown, location: string): FlowPayload {
     };
   });
 
+  let variant: FlowVariant = 'cards';
+  if (record.variant !== undefined) {
+    if (
+      typeof record.variant !== 'string' ||
+      !FLOW_VARIANTS.includes(record.variant as FlowVariant)
+    ) {
+      throw new Error(
+        `Bloque flow inválido en ${location}: "variant" debe ser uno de ${FLOW_VARIANTS.join(', ')}.`,
+      );
+    }
+    variant = record.variant as FlowVariant;
+  }
+
   return {
     label:
       typeof record.label === 'string' && record.label.trim()
         ? record.label.trim()
         : undefined,
+    variant,
     steps,
   };
 }
@@ -191,6 +209,7 @@ export default function remarkEditorialFlow() {
         hProperties: {
           className: [
             'editorial-flow',
+            `editorial-flow--${payload.variant}`,
             `editorial-flow--cols-${payload.steps.length}`,
           ],
           'aria-label': payload.label ?? 'Flujo de pasos',

@@ -96,6 +96,28 @@ describe('compileVegaLiteToSvg', () => {
     );
   });
 
+  it('compila por defecto con fondo transparente y tokens CSS adaptativos para claro y oscuro', async () => {
+    const spec = {
+      data: {
+        values: [
+          { modelo: 'GPT-6.2 Cyber', tasa: 82.7 },
+          { modelo: 'GPT-6.3 Astra', tasa: 71.2 },
+        ],
+      },
+      mark: { type: 'bar', fill: 'var(--chart-accent-1)' },
+      encoding: {
+        x: { field: 'modelo', type: 'nominal' },
+        y: { field: 'tasa', type: 'quantitative' },
+      },
+    };
+
+    const svg = await compileVegaLiteToSvg(spec);
+    expect(svg).toContain('var(--chart-accent-1)');
+    expect(svg).toContain('var(--chart-ink)');
+    expect(svg).toContain('var(--chart-axis)');
+    expect(svg).not.toContain('fill="#ffffff"');
+  });
+
   it('lanza error ante una especificación mal formada', async () => {
     await expect(compileVegaLiteToSvg(null)).rejects.toThrow();
     await expect(compileVegaLiteToSvg({ mark: 'tipo-inexistente' })).rejects.toThrow();
