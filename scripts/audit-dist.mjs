@@ -595,6 +595,11 @@ export async function auditDist({
   // 6. Required technical base files & dist file count quota
   const requiredFiles = [
     '404.html',
+    'favicon.ico',
+    'favicon.svg',
+    'favicon-48x48.png',
+    'favicon-96x96.png',
+    'apple-touch-icon.png',
     'robots.txt',
     'llms.txt',
     'rss.xml',

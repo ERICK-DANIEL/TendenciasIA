@@ -11,6 +11,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "verify": "npm run clean && npm run check && npm test && npm run build && node scripts/audit-dist.mjs",
+    "favicons": "node scripts/generate-favicons.mjs",
     "indexnow": "node scripts/ping-indexnow.mjs"
   },
   "dependencies": {
