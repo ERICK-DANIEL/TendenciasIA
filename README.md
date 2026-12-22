@@ -22,6 +22,7 @@ npm ci
 | `npm test` | Suite de pruebas unitarias con Vitest (`articles`, `vega`, `og`, `audit`). |
 | `npm run build` | Compilación estática completa hacia `./dist`. |
 | `npm run verify` | Puerta bloqueante completa: limpia `dist/`, ejecuta `check`, `test`, `build` y `node scripts/audit-dist.mjs`. |
+| `npm run indexnow` | Notifica URLs publicadas a Bing / ChatGPT Search vía IndexNow (admite `--dry-run` o URLs específicas). |
 | `npx wrangler dev` | Sirve `./dist` localmente aplicando `wrangler.jsonc`, `public/_headers` y `public/_redirects`. |
 
 ## Flujo editorial local
@@ -37,6 +38,8 @@ npm run verify
 git add src/content/articulos/YYYY-MM-DD-<slug-ascii>/
 git commit -m "Publicar artículo: <titulo>"
 git push origin main
+# Una vez desplegado en producción, notifica a Bing / ChatGPT Search:
+npm run indexnow -- /articulos/<slug-ascii>/
 ```
 
 ## Configuración en Cloudflare Workers with Static Assets

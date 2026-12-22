@@ -21,3 +21,42 @@ https://:preview.:subdomain.workers.dev/*
 
 /og/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/
+  Content-Type: text/html; charset=utf-8
+
+/acerca/
+  Content-Type: text/html; charset=utf-8
+
+/privacidad/
+  Content-Type: text/html; charset=utf-8
+
+/articulos/*
+  Content-Type: text/html; charset=utf-8
+
+/categorias/*
+  Content-Type: text/html; charset=utf-8
+
+/404.html
+  Content-Type: text/html; charset=utf-8
+
+/robots.txt
+  Content-Type: text/plain; charset=utf-8
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+
+/2d40be06e94fd59194d244fcb24fe9d4.txt
+  Content-Type: text/plain; charset=utf-8
+
+/rss.xml
+  Content-Type: application/rss+xml; charset=utf-8
+
+/sitemap-index.xml
+  Content-Type: application/xml; charset=utf-8
+
+/sitemap-0.xml
+  Content-Type: application/xml; charset=utf-8
+
+/buscar-index.json
+  Content-Type: application/json; charset=utf-8
