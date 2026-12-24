@@ -5,6 +5,7 @@ import {
   extractSlugFromEntryPath,
 } from '@lib/content-schema';
 import {
+  buildHomeLayoutData,
   computeActiveCategories,
   computeVisibleCategories,
   filterAndSortPublished,
@@ -18,6 +19,7 @@ import {
 import {
   AUTHOR_ID,
   ORG_ID,
+  buildArchiveSchema,
   buildArticleSchema,
   buildAuthorNode,
   buildOrganizationNode,
@@ -425,5 +427,177 @@ describe('filterAndSortPublished, computeActiveCategories y getRelatedArticles',
   it('devuelve arreglo vacío cuando el catálogo tiene 1 único artículo', () => {
     const onlyOne = [sampleEntries[0]];
     expect(getRelatedArticles(onlyOne, sampleEntries[0], 3)).toEqual([]);
+  });
+});
+
+describe('buildHomeLayoutData y buildArchiveSchema', () => {
+  const manyEntries: ArticleLike[] = [
+    {
+      id: 'n-1',
+      data: {
+        title: 'Noticia principal reciente',
+        description: 'Descripción de prueba suficientemente larga para este artículo.',
+        pubDate: new Date('2026-12-23T12:00:00Z'),
+        category: 'noticias',
+        tags: ['ia'],
+        draft: false,
+      },
+    },
+    {
+      id: 'n-2',
+      data: {
+        title: 'Segunda noticia en riel',
+        description: 'Descripción de prueba suficientemente larga para este artículo.',
+        pubDate: new Date('2026-12-22T12:00:00Z'),
+        category: 'noticias',
+        tags: ['ia'],
+        draft: false,
+      },
+    },
+    {
+      id: 'h-1',
+      data: {
+        title: 'Herramienta reciente en riel',
+        description: 'Descripción de prueba suficientemente larga para este artículo.',
+        pubDate: new Date('2026-12-21T12:00:00Z'),
+        category: 'herramientas',
+        tags: ['cli'],
+        draft: false,
+      },
+    },
+    {
+      id: 'm-1',
+      data: {
+        title: 'Modelo reciente en riel',
+        description: 'Descripción de prueba suficientemente larga para este artículo.',
+        pubDate: new Date('2026-12-20T12:00:00Z'),
+        category: 'modelos',
+        tags: ['llm'],
+        draft: false,
+      },
+    },
+    {
+      id: 'm-2',
+      data: {
+        title: 'Segundo modelo en riel',
+        description: 'Descripción de prueba suficientemente larga para este artículo.',
+        pubDate: new Date('2026-12-19T12:00:00Z'),
+        category: 'modelos',
+        tags: ['llm'],
+        draft: false,
+      },
+    },
+    {
+      id: 'n-3',
+      data: {
+        title: 'Noticia para sección',
+        description: 'Descripción de prueba suficientemente larga para este artículo.',
+        pubDate: new Date('2026-12-18T12:00:00Z'),
+        category: 'noticias',
+        tags: ['ia'],
+        draft: false,
+      },
+    },
+    {
+      id: 'h-2',
+      data: {
+        title: 'Herramienta 2 para sección',
+        description: 'Descripción de prueba suficientemente larga para este artículo.',
+        pubDate: new Date('2026-12-17T12:00:00Z'),
+        category: 'herramientas',
+        tags: ['cli'],
+        draft: false,
+      },
+    },
+    {
+      id: 'h-3',
+      data: {
+        title: 'Herramienta 3 para sección',
+        description: 'Descripción de prueba suficientemente larga para este artículo.',
+        pubDate: new Date('2026-12-16T12:00:00Z'),
+        category: 'herramientas',
+        tags: ['cli'],
+        draft: false,
+      },
+    },
+    {
+      id: 'h-4',
+      data: {
+        title: 'Herramienta 4 para sección',
+        description: 'Descripción de prueba suficientemente larga para este artículo.',
+        pubDate: new Date('2026-12-15T12:00:00Z'),
+        category: 'herramientas',
+        tags: ['cli'],
+        draft: false,
+      },
+    },
+    {
+      id: 'h-5',
+      data: {
+        title: 'Herramienta 5 solo en archivo',
+        description: 'Descripción de prueba suficientemente larga para este artículo.',
+        pubDate: new Date('2026-12-14T12:00:00Z'),
+        category: 'herramientas',
+        tags: ['cli'],
+        draft: false,
+      },
+    },
+    {
+      id: 'a-1',
+      data: {
+        title: 'Análisis técnico único',
+        description: 'Descripción de prueba suficientemente larga para este artículo.',
+        pubDate: new Date('2026-12-13T12:00:00Z'),
+        category: 'analisis',
+        tags: ['arquitectura'],
+        draft: false,
+      },
+    },
+  ];
+
+  it('separa portada, riel de 4 y bloques por categoría sin duplicar el destacado', () => {
+    const sorted = filterAndSortPublished(manyEntries, false);
+    const categories = computeVisibleCategories(sorted);
+    const home = buildHomeLayoutData(sorted, categories, {
+      railCount: 4,
+      perCategoryLimit: 3,
+    });
+
+    expect(home.featured?.id).toBe('n-1');
+    expect(home.recentRail.map((a) => a.id)).toEqual(['n-2', 'h-1', 'm-1', 'm-2']);
+
+    const byKey = new Map(
+      home.categorySections.map((s) => [s.category.key, s.articles.map((a) => a.id)]),
+    );
+    expect(byKey.get('noticias')).toEqual(['n-3']);
+    // Todos los artículos de modelos estaban en el riel: hace fallback excluyendo featured
+    expect(byKey.get('modelos')).toEqual(['m-1', 'm-2']);
+    // Herramientas se acota a 3 y deja h-5 para /archivo/ y /categorias/herramientas/
+    expect(byKey.get('herramientas')).toEqual(['h-2', 'h-3', 'h-4']);
+    expect(byKey.get('analisis')).toEqual(['a-1']);
+    expect(home.hasArchiveOverflow).toBe(true);
+    expect(home.visibleArticles.map((a) => a.id)).not.toContain('h-5');
+  });
+
+  it('genera BreadcrumbList y CollectionPage JSON-LD válidos para páginas del archivo', () => {
+    const schemaGraph = buildArchiveSchema({
+      pageUrl: 'https://tendenciasia.dev/archivo/2/',
+      name: 'Archivo de artículos — Página 2',
+      description: 'Índice cronológico completo.',
+      currentPage: 2,
+      items: [
+        {
+          title: 'Artículo antiguo',
+          url: 'https://tendenciasia.dev/articulos/antiguo/',
+        },
+      ],
+    });
+
+    const graph = schemaGraph['@graph'] as Record<string, unknown>[];
+    const breadcrumb = graph.find((n) => n['@type'] === 'BreadcrumbList');
+    const pageNode = graph.find((n) => n['@type'] === 'CollectionPage');
+
+    expect(breadcrumb?.itemListElement).toHaveLength(3);
+    expect(pageNode?.url).toBe('https://tendenciasia.dev/archivo/2/');
   });
 });

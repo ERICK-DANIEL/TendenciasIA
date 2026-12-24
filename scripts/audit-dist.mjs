@@ -352,7 +352,10 @@ export function checkDraftIsolation({ draftSlugs, distDir }) {
   );
   const categoryHtmlFiles = distFiles.filter((f) => {
     const rel = path.relative(distDir, f).replace(/\\/g, '/');
-    return rel.startsWith('categorias/') && rel.endsWith('.html');
+    return (
+      (rel.startsWith('categorias/') || rel.startsWith('archivo/')) &&
+      rel.endsWith('.html')
+    );
   });
 
   const textFilesToCheck = [

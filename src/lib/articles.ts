@@ -223,6 +223,97 @@ export function getRelatedArticles<T extends ArticleLike>(
   return scored.slice(0, limit).map((item) => item.entry);
 }
 
+export interface HomeCategorySection<T extends ArticleLike> {
+  readonly category: ActiveCategory;
+  readonly articles: T[];
+}
+
+export interface HomeLayoutData<T extends ArticleLike> {
+  readonly featured: T | undefined;
+  readonly recentRail: T[];
+  readonly categorySections: HomeCategorySection<T>[];
+  readonly visibleArticles: T[];
+  readonly totalArticles: number;
+  readonly hasArchiveOverflow: boolean;
+}
+
+export function buildHomeLayoutData<T extends ArticleLike>(
+  articles: readonly T[],
+  categories: readonly ActiveCategory[],
+  options?: {
+    readonly railCount?: number;
+    readonly perCategoryLimit?: number;
+  },
+): HomeLayoutData<T> {
+  const railCount = options?.railCount ?? 4;
+  const perCategoryLimit = options?.perCategoryLimit ?? 3;
+
+  const [featured, ...rest] = articles;
+  const recentRail = rest.slice(0, railCount);
+
+  const dispatchIds = new Set<string>();
+  if (featured) {
+    dispatchIds.add(featured.id);
+  }
+  for (const item of recentRail) {
+    dispatchIds.add(item.id);
+  }
+
+  const categorySections: HomeCategorySection<T>[] = [];
+  const visibleMap = new Map<string, T>();
+
+  if (featured) {
+    visibleMap.set(featured.id, featured);
+  }
+  for (const item of recentRail) {
+    visibleMap.set(item.id, item);
+  }
+
+  for (const category of categories) {
+    if (category.count === 0) {
+      continue;
+    }
+
+    const inCategory = articles.filter((a) => a.data.category === category.key);
+    const freshInCategory = inCategory.filter((a) => !dispatchIds.has(a.id));
+
+    // Prefer articles not already displayed in the top dispatch; if every article
+    // in this category is currently in the rail, fall back to non-featured ones
+    // so the category section remains represented.
+    const chosen = (
+      freshInCategory.length > 0
+        ? freshInCategory
+        : inCategory.filter((a) => a.id !== featured?.id)
+    ).slice(0, perCategoryLimit);
+
+    if (chosen.length === 0) {
+      continue;
+    }
+
+    categorySections.push({
+      category,
+      articles: chosen,
+    });
+
+    for (const item of chosen) {
+      if (!visibleMap.has(item.id)) {
+        visibleMap.set(item.id, item);
+      }
+    }
+  }
+
+  const visibleArticles = Array.from(visibleMap.values());
+
+  return {
+    featured,
+    recentRail,
+    categorySections,
+    visibleArticles,
+    totalArticles: articles.length,
+    hasArchiveOverflow: visibleArticles.length < articles.length,
+  };
+}
+
 export async function getPublishedArticles(options?: {
   includeDrafts?: boolean;
 }): Promise<CollectionEntry<'articulos'>[]> {

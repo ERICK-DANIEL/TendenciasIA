@@ -28,6 +28,8 @@ export interface Props {
   articleTags?: readonly string[];
   articleDateLabel?: string;
   noindex?: boolean;
+  prevUrl?: string;
+  nextUrl?: string;
 }
 
 const {
@@ -45,6 +47,8 @@ const {
   articleTags = [],
   articleDateLabel,
   noindex = false,
+  prevUrl,
+  nextUrl,
 } = Astro.props;
 
 const siteBase = Astro.site ?? new URL(SITE.url);
@@ -90,6 +94,8 @@ const showUmami =
     {noindex && <meta name="robots" content="noindex, follow" />}
 
     <link rel="canonical" href={canonicalUrl} />
+    {prevUrl && <link rel="prev" href={new URL(prevUrl, siteBase).href} />}
+    {nextUrl && <link rel="next" href={new URL(nextUrl, siteBase).href} />}
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />

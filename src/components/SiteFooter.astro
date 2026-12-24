@@ -19,6 +19,9 @@ function resolveBreadcrumbLabel(pathname: string): string {
   if (pathname.startsWith('/articulos/')) {
     return 'Artículos';
   }
+  if (pathname.startsWith('/archivo')) {
+    return 'Archivo';
+  }
   if (pathname.startsWith('/categorias/')) {
     const slug = pathname.split('/').filter(Boolean)[1];
     if (slug && slug in CATEGORIES) {
@@ -116,6 +119,14 @@ const currentSectionLabel = resolveBreadcrumbLabel(currentPath);
                 );
               })
             }
+            <li>
+              <a
+                href="/archivo/"
+                aria-current={currentPath.startsWith('/archivo') ? 'page' : undefined}
+              >
+                Archivo completo
+              </a>
+            </li>
           </ul>
         </details>
       </div>
@@ -306,47 +317,17 @@ const currentSectionLabel = resolveBreadcrumbLabel(currentPath);
           </summary>
           <ul class="footer-group__list">
             <li><a href="/rss.xml">Feed RSS</a></li>
-            <li><a href="/sitemap-index.xml">Mapa del sitio (XML)</a></li>
-            <li><a href="/llms.txt">Índice para IA (llms.txt)</a></li>
+            <li><a href="/sitemap-index.xml">Mapa del sitio</a></li>
+            <li><a href="/llms.txt">Índice para IA</a></li>
           </ul>
         </details>
       </div>
     </nav>
 
-    <p class="footer-contact">
-      ¿Detectaste un error o quieres sugerir un tema? Escribe a{' '}
-      <a href={`mailto:${SITE.authorProfile.email}`}>
-        {SITE.authorProfile.email}
-      </a>{
-        SITE.social.x ? (
-          <>
-            {' '}o contáctanos en{' '}
-            <a
-              href={SITE.social.x}
-              target="_blank"
-              rel="me noopener noreferrer"
-            >
-              {SITE.social.xHandle ?? '@tendenciasiadev'}
-              <span class="sr-only"> (abre en una pestaña nueva)</span>
-            </a>.
-          </>
-        ) : (
-          '.'
-        )
-      }
-    </p>
-
     <div class="footer-legal">
       <p class="footer-legal__copy">
-        Copyright © {year} {SITE.title} · {SITE.author}.
+        Copyright © {year} {SITE.title}.
       </p>
-
-      <ul class="footer-legal__links" aria-label="Enlaces legales y técnicos">
-        <li><a href="/privacidad/">Privacidad</a></li>
-        <li><a href="/acerca/#criterio-editorial">Criterio editorial</a></li>
-        <li><a href="/sitemap-index.xml">Mapa del sitio</a></li>
-        <li><a href="/rss.xml">RSS</a></li>
-      </ul>
 
       <p class="footer-legal__locale">México (Español)</p>
     </div>
@@ -512,29 +493,6 @@ const currentSectionLabel = resolveBreadcrumbLabel(currentPath);
     text-decoration: underline;
   }
 
-  /* Utility contact line */
-  .footer-contact {
-    margin-block-start: 2rem;
-    padding-block-end: 0.95rem;
-    border-block-end: 1px solid var(--hairline);
-    color: var(--ink-muted);
-    font-size: 0.8125rem;
-    line-height: 1.55;
-    overflow-wrap: anywhere;
-  }
-
-  .footer-contact a {
-    color: var(--footer-accent);
-    text-decoration: underline;
-    text-underline-offset: 0.18em;
-    text-decoration-thickness: 1px;
-  }
-
-  .footer-contact a:hover,
-  .footer-contact a:focus-visible {
-    color: var(--footer-accent-hover);
-  }
-
   /* Bottom legal & locale bar */
   .footer-legal {
     display: flex;
@@ -542,51 +500,15 @@ const currentSectionLabel = resolveBreadcrumbLabel(currentPath);
     align-items: center;
     justify-content: space-between;
     gap: 0.6rem 1.5rem;
+    margin-block-start: 1.75rem;
     padding-block-start: 0.95rem;
+    border-block-start: 1px solid var(--hairline);
     font-size: 0.79rem;
     color: var(--ink-muted);
   }
 
   .footer-legal__copy {
     margin: 0;
-  }
-
-  .footer-legal__links {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.35rem 0;
-  }
-
-  .footer-legal__links li {
-    display: inline-flex;
-    align-items: center;
-  }
-
-  .footer-legal__links li + li::before {
-    content: '';
-    display: inline-block;
-    inline-size: 1px;
-    block-size: 0.78em;
-    margin-inline: 0.65rem;
-    background-color: var(--hairline-strong);
-  }
-
-  .footer-legal__links a {
-    color: var(--ink-secondary);
-    text-decoration: none;
-    text-underline-offset: 0.2em;
-    text-decoration-thickness: 1px;
-    border-radius: var(--radius-sm);
-  }
-
-  .footer-legal__links a:hover,
-  .footer-legal__links a:focus-visible {
-    color: var(--ink);
-    text-decoration: underline;
   }
 
   .footer-legal__locale {
@@ -668,37 +590,19 @@ const currentSectionLabel = resolveBreadcrumbLabel(currentPath);
       font-size: 0.88rem;
     }
 
-    .footer-contact {
-      margin-block-start: 1.25rem;
-      padding-block-end: 1rem;
-      font-size: 0.84rem;
-    }
-
     .footer-legal {
       flex-direction: column;
       align-items: flex-start;
       gap: 0.65rem;
+      margin-block-start: 0;
       padding-block-start: 1rem;
+      border-block-start: 0;
       font-size: 0.82rem;
     }
 
     .footer-legal__locale {
       order: -1;
       font-weight: 500;
-    }
-
-    .footer-legal__links {
-      gap: 0.1rem 1.05rem;
-    }
-
-    .footer-legal__links li + li::before {
-      display: none;
-    }
-
-    .footer-legal__links a {
-      display: inline-flex;
-      align-items: center;
-      min-block-size: 44px;
     }
   }
 </style>

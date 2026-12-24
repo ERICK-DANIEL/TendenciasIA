@@ -1,0 +1,446 @@
+---
+import type { GetStaticPathsOptions, Page } from 'astro';
+import { getImage } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import ArticleCard from '@components/ArticleCard.astro';
+import { SITE } from '@data/site';
+import {
+  getPublishedArticles,
+  getVisibleCategories,
+  type ActiveCategory,
+} from '@lib/articles';
+import { buildArchiveSchema } from '@lib/schema';
+
+export const ARCHIVE_PAGE_SIZE = 12;
+
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+  const [articles, visibleCategories] = await Promise.all([
+    getPublishedArticles(),
+    getVisibleCategories(),
+  ]);
+
+  return paginate(articles, {
+    pageSize: ARCHIVE_PAGE_SIZE,
+    props: {
+      visibleCategories,
+    },
+  });
+}
+
+export interface Props {
+  page: Page<CollectionEntry<'articulos'>>;
+  visibleCategories: ActiveCategory[];
+}
+
+const { page, visibleCategories } = Astro.props;
+const isFirstPage = page.currentPage === 1;
+const pageHeading = isFirstPage
+  ? 'Archivo de artículos'
+  : `Archivo de artículos — Página ${page.currentPage}`;
+const seoTitle = isFirstPage
+  ? `Archivo de artículos de IA | ${SITE.title}`
+  : `Archivo de artículos (Página ${page.currentPage}) | ${SITE.title}`;
+const pageDescription =
+  'Índice cronológico completo de noticias, lanzamientos de modelos, herramientas y análisis técnico sobre inteligencia artificial en español.';
+
+const pageUrl = isFirstPage
+  ? `${SITE.url}/archivo/`
+  : `${SITE.url}/archivo/${page.currentPage}/`;
+
+const leadSizes = '(max-width: 720px) 100vw, 320px';
+const leadArticle = page.data[0];
+const leadPreload = leadArticle
+  ? await getImage({
+      src: leadArticle.data.heroImage,
+      format: 'webp',
+      widths: [640, 1200],
+      width: 640,
+    })
+  : undefined;
+
+const archiveJsonLd = buildArchiveSchema({
+  pageUrl,
+  name: pageHeading,
+  description: pageDescription,
+  currentPage: page.currentPage,
+  items: page.data.map((article) => ({
+    title: article.data.title,
+    url: `${SITE.url}/articulos/${article.id}/`,
+  })),
+});
+
+function archiveHref(pageNumber: number): string {
+  return pageNumber <= 1 ? '/archivo/' : `/archivo/${pageNumber}/`;
+}
+
+const pageNumbers = Array.from({ length: page.lastPage }, (_, i) => i + 1);
+const rangeStart = page.total === 0 ? 0 : page.start + 1;
+const rangeEnd = page.total === 0 ? 0 : page.end + 1;
+---
+
+<BaseLayout
+  title={pageHeading}
+  seoTitle={seoTitle}
+  description={pageDescription}
+  jsonLd={archiveJsonLd}
+  prevUrl={page.url.prev}
+  nextUrl={page.url.next}
+  preloadImage={
+    leadPreload
+      ? {
+          src: leadPreload.src,
+          srcset: leadPreload.srcSet.attribute,
+          sizes: leadSizes,
+        }
+      : undefined
+  }
+>
+  <section class="archive-page container">
+    <div class="archive-shell">
+      <header class="archive-header">
+        <nav class="archive-breadcrumb" aria-label="Ruta de navegación">
+          <a href="/">Inicio</a>
+          <span class="meta-sep" aria-hidden="true">/</span>
+          {
+            isFirstPage ? (
+              <span aria-current="page">Archivo</span>
+            ) : (
+              <>
+                <a href="/archivo/">Archivo</a>
+                <span class="meta-sep" aria-hidden="true">/</span>
+                <span aria-current="page">Página {page.currentPage}</span>
+              </>
+            )
+          }
+        </nav>
+
+        <p class="archive-count">
+          Mostrando {rangeStart}–{rangeEnd} de {page.total}{' '}
+          {page.total === 1 ? 'artículo' : 'artículos'}
+        </p>
+        <h1 class="archive-title">{pageHeading}</h1>
+        <p class="archive-description">{pageDescription}</p>
+
+        {
+          visibleCategories.length > 0 && (
+            <nav class="archive-filters" aria-label="Filtrar por sección">
+              <a class="archive-filter archive-filter--active" href="/archivo/" aria-current="page">
+                Todos ({page.total})
+              </a>
+              {visibleCategories.map((cat) => (
+                <a class="archive-filter" href={`/categorias/${cat.key}/`}>
+                  {cat.label} ({cat.count})
+                </a>
+              ))}
+            </nav>
+          )
+        }
+      </header>
+
+      {
+        page.data.length > 0 ? (
+          <ul class="archive-list">
+            {page.data.map((article, index) => (
+              <li class="archive-item">
+                <ArticleCard
+                  article={article}
+                  priority={index === 0}
+                  horizontal
+                  headingLevel={2}
+                />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div class="archive-empty">
+            <h2>Aún no hay publicaciones en el archivo</h2>
+            <p>Cuando se publiquen artículos aparecerán aquí en orden cronológico.</p>
+          </div>
+        )
+      }
+
+      {
+        page.lastPage > 1 && (
+          <nav class="pagination" aria-label="Paginación del archivo">
+            <div class="pagination__step">
+              {page.url.prev ? (
+                <a class="pagination__link" href={page.url.prev} rel="prev">
+                  <span aria-hidden="true">←</span> Anterior
+                </a>
+              ) : (
+                <span class="pagination__disabled" aria-disabled="true">
+                  <span aria-hidden="true">←</span> Anterior
+                </span>
+              )}
+            </div>
+
+            <ol class="pagination__pages">
+              {pageNumbers.map((num) => {
+                const isCurrent = num === page.currentPage;
+                return (
+                  <li>
+                    <a
+                      class:list={[
+                        'pagination__num',
+                        isCurrent && 'pagination__num--current',
+                      ]}
+                      href={archiveHref(num)}
+                      aria-current={isCurrent ? 'page' : undefined}
+                      aria-label={`Ir a la página ${num}`}
+                    >
+                      {num}
+                    </a>
+                  </li>
+                );
+              })}
+            </ol>
+
+            <div class="pagination__step pagination__step--end">
+              {page.url.next ? (
+                <a class="pagination__link" href={page.url.next} rel="next">
+                  Siguiente <span aria-hidden="true">→</span>
+                </a>
+              ) : (
+                <span class="pagination__disabled" aria-disabled="true">
+                  Siguiente <span aria-hidden="true">→</span>
+                </span>
+              )}
+            </div>
+          </nav>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .archive-page {
+    padding-block: clamp(1.35rem, 4vw, 3.25rem) clamp(2.5rem, 6vw, 5rem);
+  }
+
+  .archive-shell {
+    max-inline-size: 64rem;
+    margin-inline: auto;
+  }
+
+  .archive-header {
+    display: grid;
+    gap: 0.7rem;
+    padding-block-end: var(--space-6);
+    margin-block-end: var(--space-6);
+    border-block-end: 1px solid var(--hairline-strong);
+  }
+
+  .archive-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+  }
+
+  .archive-breadcrumb a {
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+
+  .archive-breadcrumb a:hover,
+  .archive-breadcrumb a:focus-visible {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .meta-sep {
+    color: var(--hairline-strong);
+  }
+
+  .archive-count {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .archive-title {
+    font-size: var(--text-h1);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+  }
+
+  .archive-description {
+    font-size: var(--text-lead);
+    line-height: 1.48;
+    color: var(--ink-secondary);
+    max-inline-size: 60ch;
+  }
+
+  .archive-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block-start: var(--space-2);
+  }
+
+  .archive-filter {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 40px;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 999px;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--ink-secondary);
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .archive-filter:hover,
+  .archive-filter:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .archive-filter--active {
+    background-color: var(--ink);
+    border-color: var(--ink);
+    color: var(--surface);
+  }
+
+  .archive-filter--active:hover,
+  .archive-filter--active:focus-visible {
+    color: var(--surface);
+    border-color: var(--ink);
+  }
+
+  .archive-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+  }
+
+  .archive-item {
+    padding-block: clamp(1.5rem, 3vw, 2.25rem);
+    border-block-start: 1px solid var(--hairline);
+  }
+
+  .archive-item:first-child {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+
+  .archive-empty {
+    display: grid;
+    gap: var(--space-3);
+    padding-block: var(--space-5);
+  }
+
+  .pagination {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 1rem;
+    margin-block-start: var(--space-7);
+    padding-block-start: var(--space-5);
+    border-block-start: 1px solid var(--hairline-strong);
+  }
+
+  .pagination__step--end {
+    justify-self: end;
+  }
+
+  .pagination__link,
+  .pagination__disabled {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-block-size: 44px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .pagination__link {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .pagination__link:hover,
+  .pagination__link:focus-visible {
+    color: var(--accent-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .pagination__disabled {
+    color: var(--ink-muted);
+    opacity: 0.55;
+  }
+
+  .pagination__pages {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pagination__num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding-inline: 0.6rem;
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .pagination__num:hover,
+  .pagination__num:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .pagination__num--current {
+    background-color: var(--ink);
+    border-color: var(--ink);
+    color: var(--surface);
+  }
+
+  .pagination__num--current:hover,
+  .pagination__num--current:focus-visible {
+    color: var(--surface);
+  }
+
+  @media (max-width: 640px) {
+    .pagination {
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas:
+        'pages pages'
+        'prev next';
+    }
+
+    .pagination__pages {
+      grid-area: pages;
+    }
+
+    .pagination__step:first-child {
+      grid-area: prev;
+    }
+
+    .pagination__step--end {
+      grid-area: next;
+    }
+  }
+</style>

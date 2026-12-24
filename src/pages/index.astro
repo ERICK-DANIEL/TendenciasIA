@@ -3,14 +3,25 @@ import { getImage } from 'astro:assets';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import ArticleCard from '@components/ArticleCard.astro';
 import { SITE } from '@data/site';
-import { getPublishedArticles, getVisibleCategories } from '@lib/articles';
+import {
+  buildHomeLayoutData,
+  getPublishedArticles,
+  getVisibleCategories,
+} from '@lib/articles';
 import { buildHomeSchema } from '@lib/schema';
 
-const articles = await getPublishedArticles();
-const visibleCategories = await getVisibleCategories();
-const [featuredArticle, ...restArticles] = articles;
-const sideArticles = restArticles.slice(0, 3);
-const gridArticles = restArticles.slice(3);
+const [articles, visibleCategories] = await Promise.all([
+  getPublishedArticles(),
+  getVisibleCategories(),
+]);
+
+const home = buildHomeLayoutData(articles, visibleCategories, {
+  railCount: 4,
+  perCategoryLimit: 3,
+});
+
+const { featured: featuredArticle, recentRail, categorySections, totalArticles } =
+  home;
 
 const featuredSizes = '(max-width: 768px) 100vw, 820px';
 const featuredPreload = featuredArticle
@@ -23,7 +34,7 @@ const featuredPreload = featuredArticle
   : undefined;
 
 const homeJsonLd = buildHomeSchema(
-  articles.map((article) => ({
+  home.visibleArticles.map((article) => ({
     title: article.data.title,
     url: `${SITE.url}/articulos/${article.id}/`,
   })),
@@ -44,105 +55,196 @@ const homeJsonLd = buildHomeSchema(
       : undefined
   }
 >
+  <h1 class="sr-only">
+    {SITE.homeTitle}
+  </h1>
+
   {
     featuredArticle ? (
       <section class="dispatch container" aria-label="Portada editorial">
         <div class="dispatch__lead">
-          <ArticleCard article={featuredArticle} featured headingLevel={1} />
+          <ArticleCard
+            article={featuredArticle}
+            featured
+            priority
+            headingLevel={2}
+          />
         </div>
 
-        <aside class="dispatch__rail" aria-label="Resumen editorial">
-          {sideArticles.length > 0 && (
+        {recentRail.length > 0 && (
+          <aside class="dispatch__rail" aria-labelledby="recientes-titulo">
+            <h2 id="recientes-titulo" class="rail-heading">
+              También reciente
+            </h2>
             <div class="rail-list">
-              <p class="rail-heading">También reciente</p>
-              {sideArticles.map((article) => (
+              {recentRail.map((article) => (
                 <div class="rail-item">
-                  <ArticleCard article={article} compact headingLevel={2} />
+                  <ArticleCard article={article} compact headingLevel={3} />
                 </div>
               ))}
             </div>
-          )}
-
-          <div class:list={['colophon', sideArticles.length > 0 && 'colophon--separated']}>
-            <p class="colophon__heading">Sobre esta edición</p>
-            <p class="colophon__copy">
-              Publicación independiente en español editada por{' '}
-              <a href="/acerca/#autor">{SITE.author}</a> ({SITE.authorProfile.jobTitle}).
-              Cubrimos lanzamientos de modelos, herramientas prácticas para
-              desarrolladores y análisis técnico de inteligencia artificial,
-              siempre con fuentes primarias verificables y sin relleno.
-            </p>
-
-            {visibleCategories.length > 0 && (
-              <div class="colophon__block">
-                <p class="colophon__sub">Secciones</p>
-                <ul class="colophon__links">
-                  {visibleCategories.map((cat) => (
-                    <li>
-                      <a href={`/categorias/${cat.key}/`}>
-                        {cat.count > 0 ? `${cat.heading} (${cat.count})` : cat.heading}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            <div class="colophon__actions">
-              <a class="colophon__more" href="/acerca/">
-                Conoce nuestro criterio editorial
+            <div class="rail-footer">
+              <a class="rail-more" href="/archivo/">
+                Ver archivo cronológico ({totalArticles}){' '}
+                <span aria-hidden="true">→</span>
               </a>
             </div>
-          </div>
-        </aside>
+          </aside>
+        )}
       </section>
     ) : (
       <section class="empty-state container">
-        <h1>{SITE.title}</h1>
+        <h2>{SITE.title}</h2>
         <p>{SITE.description}</p>
       </section>
     )
   }
 
   {
-    gridArticles.length > 0 && (
-      <section class="archive container" aria-labelledby="recientes-titulo">
-        <header class="archive__header">
-          <h2 id="recientes-titulo" class="archive__title">
-            Artículos anteriores
-          </h2>
-        </header>
-        <div class="archive__grid">
-          {gridArticles.map((article) => (
-            <ArticleCard article={article} headingLevel={3} />
-          ))}
-        </div>
-      </section>
-    )
+    categorySections.map(({ category, articles: sectionArticles }) => {
+      const sectionHeadingId = `seccion-${category.key}`;
+      const layoutVariant =
+        sectionArticles.length === 1
+          ? 'single'
+          : sectionArticles.length === 2
+            ? 'two'
+            : 'three';
+
+      return (
+        <section
+          class="shelf container"
+          aria-labelledby={sectionHeadingId}
+        >
+          <header class="shelf__header">
+            <div class="shelf__heading-group">
+              <h2 id={sectionHeadingId} class="shelf__title">
+                <a href={`/categorias/${category.key}/`}>{category.heading}</a>
+              </h2>
+              <p class="shelf__desc">{category.description}</p>
+            </div>
+            <a class="shelf__all" href={`/categorias/${category.key}/`}>
+              Ver todos ({category.count}) <span aria-hidden="true">→</span>
+            </a>
+          </header>
+
+          {layoutVariant === 'single' ? (
+            <div class="shelf__spotlight">
+              <ArticleCard
+                article={sectionArticles[0]}
+                horizontal
+                hideCategory
+                headingLevel={3}
+              />
+            </div>
+          ) : (
+            <div
+              class:list={[
+                'shelf__grid',
+                layoutVariant === 'two'
+                  ? 'shelf__grid--two'
+                  : 'shelf__grid--three',
+              ]}
+            >
+              {sectionArticles.map((article) => (
+                <ArticleCard
+                  article={article}
+                  hideCategory
+                  headingLevel={3}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+      );
+    })
   }
+
+  <section class="editorial-band container" aria-labelledby="sobre-edicion-titulo">
+    <div class="editorial-band__inner">
+      <div class="editorial-band__about">
+        <h2 id="sobre-edicion-titulo" class="editorial-band__title">
+          Sobre esta edición
+        </h2>
+        <p class="editorial-band__copy">
+          Publicación independiente en español editada por{' '}
+          <a href="/acerca/#autor">{SITE.author}</a> ({SITE.authorProfile.jobTitle}).
+          Cubrimos lanzamientos de modelos, herramientas prácticas para
+          desarrolladores y análisis técnico de inteligencia artificial, siempre
+          con fuentes primarias verificables y sin relleno.
+        </p>
+        <div class="editorial-band__links">
+          <a class="editorial-band__link" href="/acerca/">
+            Conoce nuestro criterio editorial
+          </a>
+          <a class="editorial-band__link" href="/rss.xml">
+            Feed RSS
+          </a>
+          <a class="editorial-band__link" href="/llms.txt">
+            Índice para IA (llms.txt)
+          </a>
+        </div>
+      </div>
+
+      <div class="editorial-band__directory">
+        {
+          visibleCategories.length > 0 && (
+            <div class="editorial-band__sections">
+              <p class="editorial-band__sub">Explorar por sección</p>
+              <ul class="editorial-band__cats">
+                {visibleCategories.map((cat) => (
+                  <li>
+                    <a href={`/categorias/${cat.key}/`}>
+                      <span>{cat.heading}</span>
+                      <span class="editorial-band__count">{cat.count}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+
+        {
+          totalArticles > 0 && (
+            <div class="editorial-band__cta">
+              <a class="ts-button" href="/archivo/">
+                Ver archivo completo ({totalArticles})
+              </a>
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
+  /* Balanced above-the-fold dispatch */
   .dispatch {
     display: grid;
-    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-    gap: clamp(1.75rem, 4.5vw, 3.75rem);
+    grid-template-columns: minmax(0, 7.6fr) minmax(0, 4.4fr);
+    gap: clamp(1.75rem, 4vw, 3.25rem);
     align-items: start;
-    padding-block: clamp(1.35rem, 4vw, 3.5rem) clamp(2.5rem, 6vw, 4.75rem);
+    padding-block: clamp(1.15rem, 3vw, 2.4rem) clamp(2.25rem, 4.5vw, 3.5rem);
   }
 
-  @media (max-width: 860px) {
+  @media (max-width: 900px) {
     .dispatch {
       grid-template-columns: minmax(0, 1fr);
     }
   }
 
-  .dispatch__rail {
-    border-inline-start: 1px solid var(--hairline);
-    padding-inline-start: clamp(1.25rem, 3vw, 2.25rem);
+  .dispatch__lead {
+    display: grid;
+    align-content: start;
   }
 
-  @media (max-width: 860px) {
+  .dispatch__rail {
+    border-inline-start: 1px solid var(--hairline);
+    padding-inline-start: clamp(1.25rem, 2.8vw, 2.1rem);
+  }
+
+  @media (max-width: 900px) {
     .dispatch__rail {
       border-inline-start: 0;
       border-block-start: 1px solid var(--hairline);
@@ -151,12 +253,12 @@ const homeJsonLd = buildHomeSchema(
     }
   }
 
-  .rail-heading,
-  .colophon__heading {
+  .rail-heading {
     font-size: var(--text-sm);
     font-weight: 700;
     color: var(--ink);
     margin-block-end: var(--space-4);
+    letter-spacing: -0.01em;
   }
 
   .rail-list {
@@ -164,7 +266,7 @@ const homeJsonLd = buildHomeSchema(
   }
 
   .rail-item {
-    padding-block: var(--space-4);
+    padding-block: 0.8rem;
     border-block-start: 1px solid var(--hairline);
   }
 
@@ -173,62 +275,180 @@ const homeJsonLd = buildHomeSchema(
     border-block-start: 0;
   }
 
-  .colophon {
-    display: grid;
-    gap: var(--space-4);
-  }
-
-  .colophon--separated {
-    margin-block-start: var(--space-5);
-    padding-block-start: var(--space-5);
+  .rail-footer {
+    margin-block-start: var(--space-3);
+    padding-block-start: var(--space-3);
     border-block-start: 1px solid var(--hairline);
   }
 
-  .colophon__copy {
-    font-size: var(--text-sm);
-    line-height: 1.58;
-    color: var(--ink-secondary);
-  }
-
-  .colophon__block {
-    padding-block-start: var(--space-4);
-    border-block-start: 1px solid var(--hairline);
-  }
-
-  .colophon__sub {
-    font-size: var(--text-xs);
-    font-weight: 700;
-    color: var(--ink-muted);
-    margin-block-end: var(--space-2);
-  }
-
-  .colophon__links {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 0.35rem;
-    font-size: var(--text-sm);
-  }
-
-  .colophon__links a {
+  .rail-more {
     display: inline-flex;
     align-items: center;
-    min-block-size: 40px;
-    font-weight: 500;
+    gap: 0.3rem;
+    min-block-size: 44px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
   }
 
-  .colophon__actions {
+  .rail-more:hover,
+  .rail-more:focus-visible {
+    color: var(--accent-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* Category shelves */
+  .shelf {
+    padding-block: clamp(2rem, 4vw, 3rem);
+    border-block-start: 1px solid var(--hairline-strong);
+  }
+
+  .shelf__header {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem 1.25rem;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.65rem 1.5rem;
+    margin-block-end: clamp(1.35rem, 2.8vw, 2rem);
   }
 
-  .colophon__more {
+  .shelf__heading-group {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .shelf__title {
+    font-size: var(--text-h2);
+    line-height: 1.15;
+    letter-spacing: -0.022em;
+  }
+
+  .shelf__title a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .shelf__title a:hover,
+  .shelf__title a:focus-visible {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+  }
+
+  .shelf__desc {
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--ink-secondary);
+    max-inline-size: 62ch;
+  }
+
+  .shelf__all {
     display: inline-flex;
     align-items: center;
-    min-block-size: 40px;
+    gap: 0.3rem;
+    min-block-size: 44px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .shelf__all:hover,
+  .shelf__all:focus-visible {
+    color: var(--accent-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .shelf__grid {
+    display: grid;
+    gap: clamp(1.75rem, 3.2vw, 2.5rem);
+  }
+
+  .shelf__grid--three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .shelf__grid--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 960px) {
+    .shelf__grid--three {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .shelf__grid--three,
+    .shelf__grid--two {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .shelf__spotlight {
+    padding: clamp(1.1rem, 2.5vw, 1.75rem);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-subtle);
+  }
+
+  /* Full-width E-E-A-T / Editorial closing band */
+  .editorial-band {
+    padding-block: clamp(2.25rem, 4.5vw, 3.25rem) clamp(3rem, 5.5vw, 4.5rem);
+    border-block-start: 1px solid var(--hairline-strong);
+  }
+
+  .editorial-band__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+    align-items: start;
+    padding: clamp(1.35rem, 3vw, 2.25rem);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-subtle);
+  }
+
+  @media (max-width: 820px) {
+    .editorial-band__inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .editorial-band__about {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+
+  .editorial-band__title {
+    font-size: var(--text-h3);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .editorial-band__copy {
+    font-size: var(--text-sm);
+    line-height: 1.62;
+    color: var(--ink-secondary);
+    max-inline-size: 58ch;
+  }
+
+  .editorial-band__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin-block-start: 0.25rem;
+  }
+
+  .editorial-band__link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
     font-size: var(--text-sm);
     font-weight: 600;
     color: var(--accent);
@@ -236,25 +456,75 @@ const homeJsonLd = buildHomeSchema(
     text-underline-offset: 0.2em;
   }
 
-  .archive {
-    padding-block: clamp(2.25rem, 4.5vw, 3.5rem) clamp(3.5rem, 6vw, 5rem);
-    border-block-start: 1px solid var(--hairline-strong);
+  .editorial-band__link:hover,
+  .editorial-band__link:focus-visible {
+    color: var(--accent-hover);
   }
 
-  .archive__header {
-    margin-block-end: var(--space-6);
-  }
-
-  .archive__title {
-    font-size: var(--text-h2);
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-  }
-
-  .archive__grid {
+  .editorial-band__directory {
     display: grid;
-    gap: clamp(2rem, 4vw, 3rem);
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-4);
+    padding-inline-start: clamp(1.25rem, 3vw, 2rem);
+    border-inline-start: 1px solid var(--hairline);
+  }
+
+  @media (max-width: 820px) {
+    .editorial-band__directory {
+      padding-inline-start: 0;
+      padding-block-start: var(--space-4);
+      border-inline-start: 0;
+      border-block-start: 1px solid var(--hairline);
+    }
+  }
+
+  .editorial-band__sub {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--ink-muted);
+    margin-block-end: var(--space-2);
+  }
+
+  .editorial-band__cats {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .editorial-band__cats a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-block-size: 44px;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: none;
+    border-block-end: 1px solid var(--hairline);
+  }
+
+  .editorial-band__cats li:last-child a {
+    border-block-end: 0;
+  }
+
+  .editorial-band__cats a:hover,
+  .editorial-band__cats a:focus-visible {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .editorial-band__count {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .editorial-band__cta {
+    padding-block-start: 0.25rem;
   }
 
   .empty-state {

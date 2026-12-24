@@ -28,6 +28,7 @@ export const GET: APIRoute = async () => {
     `- LinkedIn: ${SITE.authorProfile.linkedin}`,
     `- Contacto editorial: ${SITE.authorProfile.email}`,
     `- Política de privacidad: ${SITE.url}/privacidad/`,
+    `- Archivo completo: ${SITE.url}/archivo/`,
     `- Feed RSS: ${SITE.url}/rss.xml`,
     `- Mapa del sitio: ${SITE.url}/sitemap-index.xml`,
     '',

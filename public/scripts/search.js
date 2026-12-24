@@ -1,5 +1,6 @@
 (() => {
   const root = document.querySelector('[data-site-search]');
+  const toggleBtn = document.querySelector('[data-search-toggle]');
   const input = root?.querySelector('[data-search-input]');
   const clearBtn = root?.querySelector('[data-search-clear]');
   const panel = root?.querySelector('[data-search-panel]');
@@ -50,6 +51,21 @@
         .catch(() => []);
     }
     return indexPromise;
+  }
+
+  function setMobileSearchOpen(isOpen) {
+    root.setAttribute('data-search-open', isOpen ? 'true' : 'false');
+    if (toggleBtn instanceof HTMLButtonElement) {
+      toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      toggleBtn.setAttribute(
+        'aria-label',
+        isOpen ? 'Cerrar buscador' : 'Abrir buscador',
+      );
+    }
+  }
+
+  function isMobileSearchOpen() {
+    return root.getAttribute('data-search-open') === 'true';
   }
 
   function closePanel() {
@@ -183,6 +199,13 @@
   input.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       closePanel();
+      if (isMobileSearchOpen()) {
+        setMobileSearchOpen(false);
+        if (toggleBtn instanceof HTMLButtonElement) {
+          toggleBtn.focus();
+          return;
+        }
+      }
       input.blur();
       return;
     }
@@ -215,9 +238,33 @@
     });
   }
 
+  if (toggleBtn instanceof HTMLButtonElement) {
+    toggleBtn.addEventListener('click', () => {
+      const nextOpen = !isMobileSearchOpen();
+      setMobileSearchOpen(nextOpen);
+      if (nextOpen) {
+        loadIndex();
+        input.focus();
+      } else {
+        closePanel();
+      }
+    });
+  }
+
   document.addEventListener('click', (event) => {
-    if (!(event.target instanceof Node) || !root.contains(event.target)) {
+    const clickedInsideToggle =
+      toggleBtn instanceof HTMLElement &&
+      event.target instanceof Node &&
+      toggleBtn.contains(event.target);
+
+    if (
+      !(event.target instanceof Node) ||
+      (!root.contains(event.target) && !clickedInsideToggle)
+    ) {
       closePanel();
+      if (isMobileSearchOpen() && input.value.trim().length === 0) {
+        setMobileSearchOpen(false);
+      }
     }
   });
 
@@ -232,6 +279,7 @@
       !(document.activeElement instanceof HTMLElement && document.activeElement.isContentEditable)
     ) {
       event.preventDefault();
+      setMobileSearchOpen(true);
       input.focus();
     }
   });
@@ -241,6 +289,7 @@
   const initialQuery = new URLSearchParams(window.location.search).get('q');
   if (initialQuery && initialQuery.trim().length > 0) {
     input.value = initialQuery.trim();
+    setMobileSearchOpen(true);
     updateClearButton();
     loadIndex().then((items) => renderResults(input.value, items));
   }

@@ -43,7 +43,56 @@ const currentPath = Astro.url.pathname;
       </span>
     </a>
 
-    <div class="site-search" data-site-search role="search">
+    <button
+      type="button"
+      class="site-search-toggle"
+      aria-label="Abrir buscador"
+      aria-expanded="false"
+      aria-controls="buscador-sitio"
+      data-search-toggle
+    >
+      <svg
+        class="site-search-toggle__icon site-search-toggle__icon--open"
+        viewBox="0 0 20 20"
+        fill="none"
+        aria-hidden="true"
+      >
+        <circle
+          cx="9"
+          cy="9"
+          r="6"
+          stroke="currentColor"
+          stroke-width="1.8"
+        />
+        <path
+          d="M13.6 13.6L17.5 17.5"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+      </svg>
+      <svg
+        class="site-search-toggle__icon site-search-toggle__icon--close"
+        viewBox="0 0 20 20"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M5 5L15 15M15 5L5 15"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+      </svg>
+    </button>
+
+    <div
+      id="buscador-sitio"
+      class="site-search"
+      data-site-search
+      data-search-open="false"
+      role="search"
+    >
       <label class="sr-only" for="buscador-header">Buscar artículos</label>
       <svg
         class="site-search__icon"
@@ -222,6 +271,47 @@ const currentPath = Astro.url.pathname;
     text-decoration: underline;
   }
 
+  /* Mobile-only search toggle button */
+  .site-search-toggle {
+    display: none;
+    grid-area: search-toggle;
+    justify-self: end;
+    align-items: center;
+    justify-content: center;
+    inline-size: 44px;
+    block-size: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .site-search-toggle:hover,
+  .site-search-toggle:focus-visible {
+    background-color: var(--surface-subtle);
+    color: var(--accent);
+  }
+
+  .site-search-toggle__icon {
+    inline-size: 1.2rem;
+    block-size: 1.2rem;
+  }
+
+  .site-search-toggle__icon--close {
+    display: none;
+  }
+
+  .site-search-toggle[aria-expanded='true'] .site-search-toggle__icon--open {
+    display: none;
+  }
+
+  .site-search-toggle[aria-expanded='true'] .site-search-toggle__icon--close {
+    display: block;
+  }
+
   /* Centered header search field + Liquid Glass dropdown */
   .site-search {
     grid-area: search;
@@ -385,18 +475,23 @@ const currentPath = Astro.url.pathname;
 
   @media (max-width: 680px) {
     .site-header__inner {
-      grid-template-columns: minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) auto;
       grid-template-areas:
-        'brand'
-        'nav'
-        'search';
-      gap: 0.25rem;
-      padding-block: 0.6rem 0.85rem;
+        'brand search-toggle'
+        'nav nav'
+        'search search';
+      gap: 0.1rem 0.75rem;
+      padding-block: 0.45rem 0.35rem;
     }
 
     .brand {
-      min-block-size: 40px;
+      min-block-size: 44px;
       font-size: clamp(1.32rem, 5.2vw, 1.55rem);
+    }
+
+    .site-search-toggle {
+      display: inline-flex;
+      margin-inline-end: -0.45rem;
     }
 
     .site-nav {
@@ -424,7 +519,12 @@ const currentPath = Astro.url.pathname;
     }
 
     .site-search {
-      margin-block-start: 0.3rem;
+      display: none;
+      margin-block: 0.35rem 0.45rem;
+    }
+
+    .site-search[data-search-open='true'] {
+      display: flex;
     }
 
     .site-search__panel {

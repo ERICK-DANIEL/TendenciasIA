@@ -175,6 +175,56 @@ export function buildCategorySchema(options: {
   };
 }
 
+export function buildArchiveSchema(options: {
+  pageUrl: string;
+  name: string;
+  description: string;
+  currentPage: number;
+  items: readonly { title: string; url: string }[];
+}): Record<string, unknown> {
+  const breadcrumbs: BreadcrumbItem[] = [
+    { name: 'Inicio', url: `${SITE.url}/` },
+    { name: 'Archivo', url: `${SITE.url}/archivo/` },
+  ];
+
+  if (options.currentPage > 1) {
+    breadcrumbs.push({
+      name: `Página ${options.currentPage}`,
+      url: options.pageUrl,
+    });
+  }
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      buildOrganizationNode(),
+      buildAuthorNode(),
+      buildWebsiteNode(),
+      buildBreadcrumbNode(options.pageUrl, breadcrumbs),
+      {
+        '@type': 'CollectionPage',
+        '@id': `${options.pageUrl}#webpage`,
+        url: options.pageUrl,
+        name: options.name,
+        description: options.description,
+        inLanguage: SITE.locale,
+        isPartOf: { '@id': WEBSITE_ID },
+        publisher: { '@id': ORG_ID },
+        breadcrumb: { '@id': `${options.pageUrl}#breadcrumb` },
+        mainEntity: {
+          '@type': 'ItemList',
+          itemListElement: options.items.map((item, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            name: item.title,
+            url: item.url,
+          })),
+        },
+      },
+    ],
+  };
+}
+
 export function buildArticleSchema(options: {
   canonicalUrl: string;
   title: string;

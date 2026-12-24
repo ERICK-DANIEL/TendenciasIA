@@ -192,8 +192,15 @@ const formattedDate = formatSpanishDate(pubDate);
   }
 
   .article-card--compact .article-card__title {
-    font-size: clamp(1.12rem, 1.04rem + 0.35vw, 1.32rem);
-    line-height: 1.24;
+    font-size: clamp(1.06rem, 1rem + 0.3vw, 1.24rem);
+    line-height: 1.26;
+  }
+
+  .article-card--compact .article-card__description {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
   .article-card__title a {
