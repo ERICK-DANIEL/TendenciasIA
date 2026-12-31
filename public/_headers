@@ -31,6 +31,12 @@ https://:preview.:subdomain.workers.dev/*
 /privacidad/
   Content-Type: text/html; charset=utf-8
 
+/archivo/
+  Content-Type: text/html; charset=utf-8
+
+/archivo/*
+  Content-Type: text/html; charset=utf-8
+
 /articulos/*
   Content-Type: text/html; charset=utf-8
 

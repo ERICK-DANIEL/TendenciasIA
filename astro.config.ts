@@ -3,6 +3,8 @@ import sitemap from '@astrojs/sitemap';
 import remarkVegaLite from './src/lib/remark-vega-lite.ts';
 import remarkEditorialFlow from './src/lib/remark-editorial-flow.ts';
 import rehypeWrapTables from './src/lib/rehype-wrap-tables.ts';
+import rehypeImageFigures from './src/lib/rehype-image-figures.ts';
+import { createSitemapSerializer } from './src/lib/sitemap-lastmod.ts';
 
 export default defineConfig({
   site: 'https://tendenciasia.dev',
@@ -14,6 +16,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       filter: (page) => !page.endsWith('/404/'),
+      serialize: createSitemapSerializer(),
     }),
   ],
   markdown: {
@@ -21,7 +24,7 @@ export default defineConfig({
       allowDangerousHtml: false,
     },
     remarkPlugins: [remarkVegaLite, remarkEditorialFlow],
-    rehypePlugins: [rehypeWrapTables],
+    rehypePlugins: [rehypeWrapTables, rehypeImageFigures],
     shikiConfig: {
       themes: {
         light: 'github-light',

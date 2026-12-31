@@ -100,6 +100,55 @@
   margin-block: 1.75rem;
 }
 
+/* Editorial image/chart figure matching the hero image caption style */
+.prose figure.editorial-figure {
+  margin-inline: 0;
+  margin-block: 1.75rem;
+}
+
+.prose figure.editorial-figure .editorial-figure__media {
+  margin: 0;
+}
+
+.prose figure.editorial-figure img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  margin-block: 0;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--hairline);
+}
+
+.prose figure.editorial-figure figcaption.editorial-figure__caption {
+  margin-block-start: 0.6rem;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  line-height: 1.4;
+  text-align: end;
+}
+
+.prose figure.editorial-figure figcaption.editorial-figure__caption a {
+  display: inline-block;
+  padding-block: 0.4rem;
+  margin-block: -0.4rem;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--hairline-strong);
+  text-underline-offset: 0.18em;
+}
+
+@media (max-width: 640px) {
+  .prose figure.editorial-figure figcaption.editorial-figure__caption {
+    text-align: start;
+  }
+}
+
+.prose figure.editorial-figure figcaption.editorial-figure__caption a:hover,
+.prose figure.editorial-figure figcaption.editorial-figure__caption a:focus-visible {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
 .prose code {
   font-family: var(--font-mono);
   font-size: 0.88em;
